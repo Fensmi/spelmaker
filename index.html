@@ -167,3 +167,132 @@ toonFoto();update();toonQuiz();
 </script>
 </body>
 </html>
+<style>
+  body{padding-bottom:90px}
+  .bottombar{position:fixed;left:12px;right:12px;bottom:12px;height:68px;background:#123d22;border:1px solid #2e7d46;border-radius:20px;display:flex;z-index:9999;overflow:hidden}
+  .bottombar button{flex:1;background:none;border:0;color:white;font-size:17px;font-weight:700;cursor:pointer}
+  .bottombar button.active{background:#1f7a3d}
+  .page{display:none;position:fixed;inset:0;background:#07150d;color:white;z-index:9998;padding:24px 18px 100px;overflow:auto}
+  .page.open{display:block}
+  .page h1{font-size:34px;margin:10px 0 20px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .blok{background:#123d22;border:1px solid #2e7d46;border-radius:20px;padding:22px 14px;text-align:center;font-size:19px;font-weight:800;cursor:pointer}
+  .blok span{display:block;font-size:38px;margin-bottom:10px}
+  .blok:active{transform:scale(.97);background:#1f7a3d}
+</style>
+
+<div id="trainPage" class="page">
+  <h1>⚽ Train</h1>
+  <div class="grid">
+    <div class="blok" onclick="kiesTraining('Dribbelen')"><span>🏃‍♂️</span>Dribbelen</div>
+    <div class="blok" onclick="kiesTraining('Schieten')"><span>🎯</span>Schieten</div>
+    <div class="blok" onclick="kiesTraining('Passen')"><span>👟</span>Passen</div>
+    <div class="blok" onclick="kiesTraining('Balcontrole')"><span>⚽</span>Balcontrole</div>
+    <div class="blok" onclick="kiesTraining('Middenveld')"><span>🧠</span>Middenveld</div>
+    <div class="blok" onclick="kiesTraining('Conditie en fitness')"><span>💪</span>Conditie en fitness</div>
+  </div>
+</div>
+
+<div id="statsPage" class="page">
+  <h1>📊 Statistieken</h1>
+  <div class="blok" style="margin-bottom:14px"><span>🏆</span>Score<br><small>Komt hier te staan</small></div>
+  <div class="blok"><span>🔥</span>Streak<br><small>Komt hier te staan</small></div>
+</div>
+
+<div class="bottombar">
+  <button id="btnHome" class="active" onclick="openPage('home')">🏠<br>Home</button>
+  <button id="btnTrain" onclick="openPage('train')">⚽<br>Train</button>
+  <button id="btnStats" onclick="openPage('stats')">📊<br>Statistieken</button>
+</div>
+
+<script>
+function openPage(p){
+  document.getElementById('trainPage').classList.toggle('open', p==='train');
+  document.getElementById('statsPage').classList.toggle('open', p==='stats');
+  document.getElementById('btnHome').classList.toggle('active', p==='home');
+  document.getElementById('btnTrain').classList.toggle('active', p==='train');
+  document.getElementById('btnStats').classList.toggle('active', p==='stats');
+}
+function kiesTraining(naam){
+  alert('Je koos: ' + naam + ' ⚽');
+  openPage('home');
+}
+</script>
+<style>
+  .oefening{background:#123d22;border:1px solid #2e7d46;border-radius:18px;padding:18px;margin-bottom:12px}
+  .oefening b{font-size:19px}
+  .oefening p{opacity:.85;margin:6px 0 12px;line-height:1.4}
+  .oefening button{background:#22c55e;color:white;border:0;border-radius:12px;padding:10px 16px;font-weight:800}
+  .terug{background:none;border:0;color:white;font-size:17px;font-weight:700;margin-bottom:8px}
+</style>
+
+<div id="oefPage" class="page">
+  <button class="terug" onclick="openPage('train')">← Terug</button>
+  <h1 id="oefTitel">Training</h1>
+  <div id="oefLijst"></div>
+</div>
+
+<script>
+const oefeningen = {
+  "Dribbelen": [
+    ["Slalom dribbel","Zet 6 pionnen/flesjes neer en dribbel er zigzag doorheen. 5 rondjes.","5 min"],
+    ["Snelheid dribbel","Dribbel zo snel mogelijk naar de overkant en terug. Bal dicht bij je voet.","4x"],
+    ["Links en rechts","Dribbel 1 minuut alleen links, daarna 1 minuut alleen rechts.","2 min"],
+    ["Kapbeweging","Dribbel, kap de bal met binnenkant voet en versnel weg.","10x per kant"]
+  ],
+  "Schieten": [
+    ["Plaats schot","Schiet rustig in de hoek van het doel. Mikken is belangrijker dan hard.","15 schoten"],
+    ["Hard schot","Neem een aanloop en schiet met je wreef.","10 schoten"],
+    ["Links schieten","Schiet alleen met je zwakke been.","10 schoten"],
+    ["Volley","Gooi de bal omhoog en schiet hem uit de lucht.","10x"]
+  ],
+  "Passen": [
+    ["Muur passen","Pass tegen een muur en neem hem in 1x aan.","3 min"],
+    ["1x raken","Pass tegen de muur en speel hem direct terug zonder aanname.","3 min"],
+    ["Lange pass","Pass zo ver mogelijk naar een mikpunt.","12x"],
+    ["Links passen","Pass alleen met links tegen de muur.","2 min"]
+  ],
+  "Balcontrole": [
+    ["Hooghouden","Houd de bal zo lang mogelijk hoog. Tel je record.","5 pogingen"],
+    ["Zool rol","Rol de bal met je zool van links naar rechts.","2 min"],
+    ["Tikken op de bal","Tik om de beurt met links en rechts bovenop de bal.","1 min"],
+    ["Aannemen","Gooi de bal omhoog en neem hem doodstil aan met je voet.","15x"]
+  ],
+  "Middenveld": [
+    ["Om je heen kijken","Pass tegen de muur, kijk vóór elke aanname over je schouder.","3 min"],
+    ["Open draaien","Neem de bal aan en draai direct open naar de andere kant.","12x"],
+    ["Korte combinaties","Pass, sprint 3 stappen, vraag de bal weer terug van de muur.","3 min"],
+    ["Steekpass","Zet 2 flesjes neer als poortje en pass er precies tussendoor.","15x"]
+  ],
+  "Conditie en fitness": [
+    ["Sprintjes","Sprint 20 meter, loop rustig terug.","8x"],
+    ["Squats","Zak door je knieën met rechte rug.","3x 12"],
+    ["Plank","Blijf zo stil mogelijk in plankhouding.","3x 30 sec"],
+    ["Burpees","Zak, spring naar achteren, spring omhoog.","3x 8"]
+  ]
+};
+
+function kiesTraining(naam){
+  document.getElementById('oefTitel').textContent = naam;
+  const lijst = document.getElementById('oefLijst');
+  lijst.innerHTML = "";
+  oefeningen[naam].forEach(o => {
+    lijst.innerHTML += `
+      <div class="oefening">
+        <b>${o[0]}</b>
+        <p>${o[1]}</p>
+        <p>⏱️ ${o[2]}</p>
+        <button onclick="this.textContent='✅ Gedaan!';this.disabled=true">Klaar</button>
+      </div>`;
+  });
+  document.getElementById('trainPage').classList.remove('open');
+  document.getElementById('statsPage').classList.remove('open');
+  document.getElementById('oefPage').classList.add('open');
+}
+
+const oudeOpenPage = openPage;
+openPage = function(p){
+  document.getElementById('oefPage').classList.remove('open');
+  oudeOpenPage(p);
+};
+</script>
