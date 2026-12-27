@@ -296,3 +296,1776 @@ openPage = function(p){
   oudeOpenPage(p);
 }; 
 </script>
+<style>
+  body{background:#020b18}
+  .oefKaart{height:190px;border-radius:18px;margin-bottom:14px;padding:16px;position:relative;background-size:cover;background-position:center;cursor:pointer;overflow:hidden}
+  .oefKaart:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.78))}
+  .oefKaart>*{position:relative}
+  .oefKaart b{font-size:21px}
+  .oefKaart .onder{position:absolute;right:16px;top:16px}
+  .oefKaart .spullen{position:absolute;left:16px;bottom:16px}
+  .oefKaart .ster{position:absolute;right:16px;bottom:12px;color:#22c55e;font-size:30px}
+  #repScherm{background:#020b18;margin:-22px -18px -110px;padding:26px 22px 110px;min-height:100vh;text-align:center}
+  .cirkel{width:300px;height:300px;border-radius:50%;border:10px solid rgba(255,255,255,.06);margin:45px auto 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:30px}
+  .cirkel.groen{border-color:#22c55e;box-shadow:0 0 45px rgba(34,197,94,.35)}
+  .cirkelTekst{font-size:22px;line-height:1.4}
+  .cirkelGroot{font-size:92px;font-weight:800;line-height:1}
+  .repBollen{display:flex;justify-content:center;gap:28px;margin:10px 0 45px}
+  .repBol{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;position:relative}
+  .repBol.nu{border-color:#22c55e;box-shadow:0 0 20px rgba(34,197,94,.6)}
+  .repBol small{position:absolute;top:64px;white-space:nowrap}
+  .rondeKnop{width:150px;height:150px;border-radius:50%;border:0;background:#22c55e;color:white;font-size:20px;font-weight:900;box-shadow:0 0 45px rgba(34,197,94,.65);padding:18px}
+  .rondeKnop.rood{background:#ff4b33;box-shadow:0 0 45px rgba(255,75,51,.6);font-size:42px}
+  .rondeKnop.grijs{background:#334155;box-shadow:none}
+  .knoppenRij{display:flex;justify-content:center;gap:28px;align-items:center}
+  .voetKnop{width:76px;height:76px;border-radius:50%;border:0;background:#22c55e;font-size:34px;box-shadow:0 0 35px rgba(34,197,94,.6)}
+</style>
+
+<section id="repScherm" class="page">
+  <button class="terug" onclick="stopAlles();openPage('train')" style="float:left;font-size:21px">
+    ‹ &nbsp;<span id="repTitel"></span>
+  </button>
+  <div style="clear:both"></div>
+  <div class="cirkel" id="repCirkel"><div class="cirkelTekst" id="repTekst"></div></div>
+  <div class="repBollen" id="repBollen"></div>
+  <div id="repKnoppen"></div>
+</section>
+
+<script>
+const extraData = {
+"Schieten":["Chest Trap Shot","Double Cut Shot","Finesse Shot","Narrow Angles","Reus Topspin","Shoulder Drop Shot","Side Volley","Chip to Volley","The McGeady Spin Shot","Back-Room Shot","Chip Shot","Direct Corner Kick","Diving Header","Dropkick","Heel Chop Shot","Highland","Jumping Header","Karate Kick","Knuckleball Free Kick","Minefield","Point Of View","Power Shot","Pull Back Behind","Pure Lure","Ricochet","Right In Two","Rolling Shot","Rotational Shot","Serve To Volley","Slalom Shot","Step Over Shot","Stop Skip Shot","Trivela","Zig Zag Shot"],
+"Dribbelen":["Close Control","El Marseille","Fake Rabona Turn","Figure-8","Lambreta","Slalom Dribbel","Snelheid Dribbel","Kapbeweging","Step Over","Cruyff Turn","Roulette","Body Feint"],
+"Passen":["Muur Passen","1x Raken","Lange Pass","Links Passen","Steekpass","Wandpass","Pass en Sprint","Korte Combinatie"],
+"Balcontrole":["Hooghouden","Zool Rol","Tikken op de Bal","Dood Aannemen","Borst Aannemen","Dij Aannemen"],
+"Middenveld":["Kijk om je Heen","Open Draaien","Combinatie","Steekpass","Poorten Passen","Draaien in de Ruimte"],
+"Snelheid":["Sprint Dribbel","Versnellen na Kap","Zigzag Sprint","Reactie Sprint"],
+"Coördinatie":["Ladder Voetenwerk","Tikken Links Rechts","Spring en Land","Balans met Bal"],
+"Opwarmen":["Rustig Dribbelen","Zool Rollen","Korte Passes","Hooghouden Rustig"],
+"Hooghouden":["Hooghouden Record","Links Rechts Hooghouden","Hooghouden en Vangen","Neck Stall"],
+"Poorten":["Pass door Poortje","Dribbel door Poortje","Poorten Circuit"],
+"Conditie en fitness":["Sprintjes","Squats","Plank","Burpees"],
+"Letselpreventie":["Enkel Balans","Knie Buigen","Heup Mobiliteit","Rustig Strekken"]
+};
+const catNamen = {"Schieten":"SCHOT","Conditie en fitness":"FYSIEK","Balcontrole":"BALCONTROLE","Middenveld":"POORTEN"};
+const oudeDataKeys = Object.keys(data);
+
+// categorieën opnieuw bouwen zoals filmpje
+const volgordeCats = ["Schieten","Passen","Dribbelen","Conditie en fitness","Snelheid","Letselpreventie","Coördinatie","Poorten","Opwarmen","Hooghouden","Balcontrole","Middenveld"];
+categorieen.innerHTML = `
+  <div class="blok" onclick="openPage('programs');tekenContinue()" style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl("photo-1431324155629-1a6deb1dec8d")}')">Programs<small>28 dagen 🔥</small></div>
+  <div class="blok" onclick="openPage('challenges')" style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl(fotos.Passen)}')">Challenges<small>Peil 0</small></div>
+  ${volgordeCats.map((n,i)=>`
+    <div class="blok" onclick="kies('${n}')"
+      style="height:${[330,190,260,300,190,190,190,190,190,230,190,190][i]}px;background-image:linear-gradient(transparent 45%,rgba(0,0,0,.75)),url('${fotoUrl(fotos[n]||fotos.Dribbelen)}')">
+      ${catNamen[n]||n.toUpperCase()}<small>Peil ${n==="Schieten"||n==="Passen"?1:0}</small>
+    </div>`).join("")}`;
+
+// oefeningen als foto-kaarten
+kies = function(naam){
+  titel.innerHTML = `<span style="font-size:24px">‹ ${catNamen[naam] ? catNamen[naam][0]+catNamen[naam].slice(1).toLowerCase() : naam}</span>`;
+  const namen = extraData[naam] || data[naam].slice(1).map(o=>o[0]);
+  lijst.innerHTML = namen.map((o,i)=>`
+    <div class="oefKaart" onclick="openOefening('${naam}','${o}','Doe ${o} correct uit. Kijk eerst het filmpje!')"
+      style="background-image:url('${fotoUrl(fotos[naam]||fotos.Dribbelen)}')">
+      <b>${o}</b>
+      <span class="onder">Onder-${[6,10,12,14,15,16,18][i%7]} 🎧</span>
+      <span class="spullen">⚽ ×1 &nbsp; 🥅 ×1 &nbsp; 🔺 ×${(i%10)+1}</span>
+      <span class="ster">★</span>
+    </div>`).join("");
+  openPage("oefeningen");
+};
+
+// rep training
+let repNr = 1, repTijden = [], repStart = 0, repInterval = null;
+function stopAlles(){ clearInterval(repInterval); stopTimer(); }
+function tekenBollen(){
+  repBollen.innerHTML = [1,2,3].map(i=>`
+    <div class="repBol ${i===repNr?"nu":""}">${repTijden[i-1] && i<repNr ? "✓" : i}
+    ${repTijden[i-1] ? `<small>${repTijden[i-1]} s</small>` : ""}</div>`).join("");
+}
+const oudeBegin = beginTraining;
+beginTraining = function(){
+  if(huidigeOefening.cat==="Schieten" || /schot|shot|volley/i.test(huidigeOefening.naam) ||
+     huidigeOefening.cat==="Conditie en fitness" || huidigeOefening.cat==="Letselpreventie"){
+    oudeBegin(); return;
+  }
+  repNr = 1; repTijden = [];
+  repTitel.textContent = huidigeOefening.naam;
+  repCirkel.classList.remove("groen");
+  repTekst.innerHTML = `Voer 6 herhalingen<br>correct uit.<br>Ik zal je tijd bijhouden.`;
+  repKnoppen.innerHTML = `<div class="knoppenRij">
+    <button class="rondeKnop" onclick="startRep()">BEGIN</button>
+    <button class="voetKnop">👟</button></div>`;
+  tekenBollen();
+  openPage("repScherm");
+};
+function startRep(){
+  repKnoppen.innerHTML = "";
+  repCirkel.classList.remove("groen");
+  repTekst.innerHTML = `<b style="font-size:30px">MAAK JE KLAAR IN</b>`;
+  tekenBollen();
+  setTimeout(()=>{
+    let tel = 5;
+    repCirkel.classList.add("groen");
+    const aftel = setInterval(()=>{
+      repTekst.innerHTML = `<div class="cirkelGroot">${tel}</div>`;
+      tel--;
+      if(tel < 0){
+        clearInterval(aftel);
+        repTekst.innerHTML = `<div class="cirkelGroot">GO</div>`;
+        setTimeout(startStopwatch, 600);
+      }
+    },1000);
+  },900);
+}
+function startStopwatch(){
+  repCirkel.classList.remove("groen");
+  repStart = Date.now();
+  repKnoppen.innerHTML = `<button class="rondeKnop grijs" id="voltooiKnop" onclick="voltooiRep()">VOLTOOI DE HERHALING</button>`;
+  repInterval = setInterval(()=>{
+    const s = (Date.now()-repStart)/1000;
+    repTekst.innerHTML = `<div class="cirkelGroot">${s.toFixed(1).replace(".",",")}</div>`;
+    if(s > 3) document.getElementById("voltooiKnop").classList.remove("grijs");
+  },100);
+}
+function voltooiRep(){
+  clearInterval(repInterval);
+  const tijd = ((Date.now()-repStart)/1000).toFixed(2).replace(".",",");
+  repTijden[repNr-1] = tijd;
+  repTekst.innerHTML = `<div class="cirkelGroot" style="font-size:76px">${tijd}</div><div>JOUW TIJD</div>`;
+  repKnoppen.innerHTML = "";
+  tekenBollen();
+  setTimeout(()=>{
+    repTekst.innerHTML = `Heb je deze rep correct<br>uitgevoerd?`;
+    repKnoppen.innerHTML = `<div class="knoppenRij">
+      <button class="rondeKnop rood" onclick="repAntwoord(false)">✕</button>
+      <button class="rondeKnop" onclick="repAntwoord(true)">✓</button></div>`;
+  },1400);
+}
+function repAntwoord(goed){
+  if(!goed){ repTijden[repNr-1] = null; startRep(); return; }
+  if(repNr >= 3){
+    score += 15; gedaan++; update(); voegMinutenToe(4);
+    repCirkel.classList.add("groen");
+    repTekst.innerHTML = `<div class="cirkelGroot">✓</div><div>KLAAR! +15 🏆</div>`;
+    repKnoppen.innerHTML = `<button class="beginKnop" onclick="openPage('home')">PRESTATIES INDIENEN</button>`;
+    tekenBollen(); return;
+  }
+  repNr++;
+  repCirkel.classList.add("groen");
+  repTekst.innerHTML = `<div class="cirkelGroot">${6-(repNr-1)*2}</div><div>REPS VERTROKKEN</div>
+    <div style="margin-top:18px;font-size:34px">👟</div>
+    <div>${repNr===2 ? "TRAIN JE LINKERVOET" : "TRAIN JE RECHTERVOET"}</div>`;
+  repKnoppen.innerHTML = `<div class="knoppenRij">
+    <button class="voetKnop">👟</button>
+    <button class="rondeKnop" onclick="startRep()">VOLGENDE HERHALING</button></div>`;
+  tekenBollen();
+}
+</script><!DOCTYPE html>
+<html lang="nl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spelmaker</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#020b18;color:white;padding:22px 18px 110px;min-height:100vh}
+h1{font-size:34px;margin:8px 0}.sub{opacity:.75;margin-bottom:20px}
+.page{display:none}.page.open{display:block}
+.kaart{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.groot{font-size:32px;font-weight:900}
+.knop,.beginKnop{width:100%;border:0;border-radius:999px;padding:20px;margin-top:16px;background:#22c55e;color:white;font-size:18px;font-weight:900}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.dag{background:rgba(255,255,255,.08);border-radius:15px;padding:11px 2px;text-align:center;font-size:13px}
+.dag b{display:block;font-size:16px;margin-top:5px}.dag.vandaag{background:#22c55e}
+#categorieen{columns:2;column-gap:14px}
+.blok{break-inside:avoid;margin-bottom:14px;border-radius:18px;padding:16px;height:190px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;font-weight:900;text-transform:uppercase;text-shadow:0 2px 8px black}
+.blok small{font-weight:400;text-transform:none}
+.oefKaart{height:190px;border-radius:18px;margin-bottom:14px;padding:16px;position:relative;background-size:cover;background-position:center;cursor:pointer;overflow:hidden}
+.oefKaart:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.78))}
+.oefKaart>*{position:relative}.oefKaart b{font-size:21px}
+.oefKaart .onder{position:absolute;right:16px;top:16px}
+.oefKaart .spullen{position:absolute;left:16px;bottom:16px}
+.oefKaart .ster{position:absolute;right:16px;bottom:12px;color:#22c55e;font-size:30px}
+.dagKaart,.challenge,.planItem{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:18px;margin-bottom:14px}
+.challenge p{opacity:.85;line-height:1.45}.klikOef{cursor:pointer}
+.groen{background:#22c55e;color:white;border:0;padding:12px 17px;border-radius:13px;font-weight:900}
+.terug{background:none;border:0;color:white;font-size:17px;font-weight:800;padding:0}
+.videoKnoppen{display:flex;gap:8px;margin:9px 0 15px}
+.videoKnoppen a{flex:1;text-align:center;text-decoration:none;color:white;padding:12px 4px;border-radius:12px;font-weight:900;font-size:14px}
+.tutorial{background:#ff0000}.uitvoering{background:#2563eb}
+.progGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.prog{height:210px;border-radius:20px;padding:15px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;font-weight:900;text-shadow:0 2px 8px black}
+.prog small{color:#4ade80;margin-top:5px}.dagKaart.nu{border:2px solid #22c55e}.dagKaart.af{opacity:.55}
+.tabs{display:flex;margin:20px -18px 26px;border-bottom:1px solid rgba(255,255,255,.15)}
+.tabs button{flex:1;background:none;border:0;color:white;font-size:18px;padding:14px}
+.tabs button.active{color:#22c55e;border-bottom:3px solid #22c55e}
+.leeg{text-align:center;font-size:20px;line-height:1.5;margin:70px 15px}
+.keuze{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+.keuze button{background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2);padding:12px 15px;border-radius:999px;font-weight:800}
+.keuze button.active{background:#22c55e}.vraag{font-size:20px;font-weight:900;margin:22px 0 12px}
+.oefKeuze{display:block;background:rgba(255,255,255,.08);padding:15px;border-radius:16px;margin-bottom:10px}
+.oefKeuze input{transform:scale(1.4);margin-right:10px}
+.balk{position:fixed;left:12px;right:12px;bottom:12px;background:rgba(2,20,12,.96);border:1px solid rgba(255,255,255,.15);border-radius:24px;display:flex;padding:7px;z-index:99}
+.balk button{flex:1;background:none;border:0;color:white;padding:9px 2px;border-radius:17px;font-weight:800;font-size:13px}
+.balk button.active{background:#22c55e}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:8px 0}
+.hero{height:330px;margin:-22px -18px 0;background-size:cover;background-position:center;position:relative}
+.play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:#22c55e;border:0;color:white;font-size:38px}
+.hero .terug{position:absolute;left:18px;top:20px;font-size:32px;text-shadow:0 2px 8px black}
+.oefTitel{font-size:38px;font-weight:900;text-transform:uppercase;margin:18px 0}
+.infoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 8px;font-size:15px;margin-bottom:28px}
+.label{font-size:19px;font-weight:800;letter-spacing:1px;margin:24px 0 13px}
+.tags{display:flex;flex-wrap:wrap;gap:9px}.tags span{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 14px}
+.nodig{font-size:19px;display:flex;gap:28px}.timer{font-size:76px;font-weight:900;text-align:center;margin:45px 0 10px}
+#schietScherm,#resultaatScherm,#repScherm{background:#020b18;margin:-22px -18px -110px;padding:26px 22px 110px;min-height:100vh}
+#schietScherm .terug,#resultaatScherm .terug{font-size:22px;font-weight:400}
+.doelWrap{margin-top:120px;cursor:pointer}
+.doel{display:flex;height:132px;border:5px solid #d7dde3;border-bottom:0;background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(255,255,255,.28) 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,rgba(255,255,255,.28) 7px 8px),#07111f}
+.groenVak{width:21%;background:rgba(34,197,94,.88);cursor:pointer}.midden{flex:1}
+.gras{height:48px;margin:0 -22px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 3px,transparent 3px 7px),linear-gradient(#7da33a,#49651f 55%,#2f4715);box-shadow:0 18px 22px rgba(0,0,0,.55)}
+.schietTekst{text-align:center;font-size:20px;line-height:1.55;margin:80px 25px 25px}
+.stand{display:flex;justify-content:center;gap:14px;font-weight:900}
+.stand span{background:rgba(255,255,255,.1);padding:13px 18px;border-radius:16px}
+#gemistBoven{color:#ff4b33;font-size:23px;text-align:center;margin:72px 0 30px}
+.vakGetal{display:flex;align-items:center;justify-content:center;font-size:23px}
+.groteStand{display:flex;justify-content:center;gap:105px;text-align:center;margin:62px 0 52px}
+.groteStand b{font-size:104px;font-weight:300;line-height:1}
+.groteStand div div{font-size:21px;letter-spacing:1.5px;margin-top:14px}
+.resetKnop{width:100%;background:#ff4b33;color:white;border:0;border-radius:999px;padding:23px;font-size:19px;margin-bottom:18px}
+#resultaatScherm .beginKnop{padding:23px;font-weight:500;margin-top:0}
+#repScherm{text-align:center}
+.cirkel{width:300px;height:300px;border-radius:50%;border:10px solid rgba(255,255,255,.06);margin:45px auto 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+.cirkel.groen{border-color:#22c55e;box-shadow:0 0 45px rgba(34,197,94,.35)}
+.cirkelTekst{font-size:22px;line-height:1.4}.cirkelGroot{font-size:92px;font-weight:800;line-height:1}
+.repBollen{display:flex;justify-content:center;gap:28px;margin:10px 0 45px}
+.repBol{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;position:relative}
+.repBol.nu{border-color:#22c55e;box-shadow:0 0 20px rgba(34,197,94,.6)}
+.repBol small{position:absolute;top:64px;white-space:nowrap}
+.rondeKnop{width:150px;height:150px;border-radius:50%;border:0;background:#22c55e;color:white;font-size:20px;font-weight:900;box-shadow:0 0 45px rgba(34,197,94,.65);padding:18px}
+.rondeKnop.rood{background:#ff4b33;box-shadow:0 0 45px rgba(255,75,51,.6);font-size:42px}
+.rondeKnop.grijs{background:#334155;box-shadow:none}
+.knoppenRij{display:flex;justify-content:center;gap:28px;align-items:center}
+.voetKnop{width:76px;height:76px;border-radius:50%;border:0;background:#22c55e;font-size:34px;box-shadow:0 0 35px rgba(34,197,94,.6)}
+</style></head><body>
+
+<section id="home" class="page open">
+<div>⚽ SPELMAKER</div><h1>Hoi kampioen 👋</h1><p class="sub">Klaar om vandaag beter te worden?</p>
+<div class="kaart" id="homeBlok"></div>
+<div class="grid" style="margin-top:14px"><div class="kaart">🏆 Score<div class="groot" id="score">0</div></div><div class="kaart">✅ Gedaan<div class="groot" id="gedaan">0</div></div></div>
+<button class="knop" onclick="openPage('train')">⚽ Ga trainen</button>
+<div class="kaart" style="margin-top:16px"><b>🎯 Doel van vandaag</b><p style="opacity:.8">Doe 4 oefeningen en verdien 40 punten.</p></div></section>
+
+<section id="train" class="page"><h1 style="font-size:26px;font-weight:500">Kies een trainingscategorie</h1><div id="categorieen"></div></section>
+<section id="oefeningen" class="page"><h1 id="titel" style="font-size:24px;font-weight:500"></h1><div id="lijst"></div></section>
+
+<section id="oefDetail" class="page">
+<div class="hero" id="detailHero"><button class="terug" onclick="openPage('train')">‹</button><button class="play" id="detailPlay">▶</button></div>
+<div class="oefTitel" id="detailTitel"></div><div class="infoGrid" id="detailInfo"></div>
+<div class="label">VERBETERT JE</div><div class="tags" id="detailTags"></div>
+<div class="label">JIJ HEBT NODIG</div><div class="nodig"><span>⚽ ×1</span><span>🥅 ×1</span><span>🔺 ×2</span></div>
+<div id="detailVideos" style="margin-top:26px"></div>
+<button class="beginKnop" onclick="beginTraining()">BEGIN MET TRAINEN</button></section>
+
+<section id="repScherm" class="page">
+<button class="terug" onclick="stopAlles();openPage('train')" style="float:left;font-size:21px">‹ &nbsp;<span id="repTitel"></span></button><div style="clear:both"></div>
+<div class="cirkel" id="repCirkel"><div class="cirkelTekst" id="repTekst"></div></div>
+<div class="repBollen" id="repBollen"></div><div id="repKnoppen"></div></section>
+
+<section id="trainingScherm" class="page">
+<button class="terug" onclick="stopTimer();openPage('train')">‹ Stoppen</button>
+<h1 id="trainingTitel" style="text-transform:uppercase"></h1><p class="sub" id="trainingUitleg"></p>
+<div class="timer" id="timer">4:00</div><p style="text-align:center;opacity:.8">🔁 10 herhalingen</p>
+<button class="beginKnop" id="pauzeKnop" onclick="pauzeer()">⏸️ Pauze</button>
+<button class="beginKnop" style="background:white;color:black" onclick="trainingKlaar(this)">✅ Klaar +10 🏆</button></section>
+
+<section id="schietScherm" class="page">
+<button class="terug" onclick="openPage('train')">‹ &nbsp;<span id="schietTitel"></span></button>
+<div class="doelWrap" onclick="nieuweSchot('gemist')"><div class="doel">
+<div class="groenVak" onclick="event.stopPropagation();nieuweSchot('links')"></div><div class="midden"></div>
+<div class="groenVak" onclick="event.stopPropagation();nieuweSchot('rechts')"></div></div><div class="gras"></div></div>
+<div class="schietTekst">Raak de groene doelgebieden aan om de door jou gescoorde doelpunten bij te houden.<br><br>Tik ergens buiten de groene doelgebieden om je missers bij te houden.</div>
+<div class="stand"><span>⚽ <span id="schotNr">0</span>/10</span><span>✅ <span id="goals">0</span></span><span>❌ <span id="missers">0</span></span></div>
+<button class="beginKnop" style="background:white;color:black" onclick="ongedaan()">↩️ Ongedaan maken</button></section>
+
+<section id="resultaatScherm" class="page">
+<button class="terug" onclick="openPage('train')">‹ &nbsp;<span id="resultaatTitel"></span></button><div id="gemistBoven">0</div>
+<div class="doel"><div class="groenVak vakGetal" id="linksGetal">0</div><div class="midden"></div><div class="groenVak vakGetal" id="rechtsGetal">0</div></div><div class="gras"></div>
+<div class="groteStand"><div><b style="color:#22c55e" id="doelenGroot">0</b><div>DOELEN</div></div><div><b style="color:#ff4b33" id="gemistGroot">0</b><div>GEMIST</div></div></div>
+<button class="resetKnop" onclick="resetSchieten()">RESET HET</button>
+<button class="beginKnop" onclick="indienen()">PRESTATIES INDIENEN</button></section>
+
+<section id="challenges" class="page"><button class="terug" onclick="openPage('train')">← Terug</button><h1>Challenges 🏆</h1><p class="sub">Bekijk de video en probeer het zelf</p><div id="challengeLijst"></div></section>
+<section id="programs" class="page"><button class="terug" onclick="openPage('train')">← Terug</button><h1 style="font-size:28px">● ALL PROGRAMS</h1><div id="continueBlok"></div><div class="progGrid" id="progLijst"></div></section>
+<section id="programDetail" class="page"><button class="terug" onclick="openPage('programs')">← Terug</button><h1 id="progTitel" style="font-size:29px"></h1><p class="sub" id="progInfo"></p><div id="progDagen"></div></section>
+
+<section id="plan" class="page"><h1 style="font-size:28px">Trainingsplannen</h1>
+<div class="tabs"><button id="tabBezig" class="active" onclick="toonTab('bezig')">Bezig</button><button id="tabGedaan" onclick="toonTab('gedaan')">Gedaan</button></div>
+<div id="planLijst"></div><div id="nieuwPlan" style="display:none"></div>
+<button class="knop" onclick="nieuwPlan.style.display='block'">NIEUW TRAININGSPLAN</button></section>
+
+<section id="stats" class="page"><h1>Statistieken 📊</h1><p class="sub">Zo goed ben je bezig</p><div class="grid">
+<div class="kaart">🏆 Punten<div class="groot" id="score2">0</div></div><div class="kaart">🔥 Streak<div class="groot" id="streak2">0</div></div>
+<div class="kaart">✅ Oefeningen<div class="groot" id="gedaan2">0</div></div><div class="kaart">⏱️ Minuten<div class="groot" id="minuten2">0</div></div></div></section>
+
+<nav class="balk">
+<button id="b-home" class="active" onclick="openPage('home')">🏠<br>Home</button>
+<button id="b-train" onclick="openPage('train')">⏱️<br>Training</button>
+<button id="b-plan" onclick="openPage('plan')">📋<br>Plan</button>
+<button id="b-stats" onclick="openPage('stats')">📊<br>Statistieken</button></nav>
+
+<script>
+let score=+localStorage.score||0,gedaan=+localStorage.gedaan||0;
+let minuten=JSON.parse(localStorage.minuten||"{}"),plannen=JSON.parse(localStorage.plannen||"[]");
+let voortgang=JSON.parse(localStorage.voortgang||"{}"),laatsteProgram=localStorage.laatsteProgram||"";
+let huidigeTab="bezig",huidigeOefening={},timerInterval=null,secondenOver=240,gepauzeerd=false;
+let links=0,rechts=0,gemist=0,ingediend=false,repNr=1,repTijden=[],repStart=0,repInterval=null;
+
+const fotos={"Dribbelen":"photo-1517466787929-bc90951d0974","Schieten":"photo-1579952363873-27f3bade9f55","Passen":"photo-1522778119026-d647f0596c20","Balcontrole":"photo-1574629810360-7efbbe195018","Middenveld":"photo-1489944440615-453fc2b6a9a9","Conditie en fitness":"photo-1517836357463-d25dfeac3438"};
+const fotoUrl=id=>`https://images.unsplash.com/${id}?w=700`;
+const extraData={
+"Schieten":["Chest Trap Shot","Double Cut Shot","Finesse Shot","Narrow Angles","Reus Topspin","Shoulder Drop Shot","Side Volley","Chip to Volley","The McGeady Spin Shot","Back-Room Shot","Chip Shot","Direct Corner Kick","Diving Header","Dropkick","Heel Chop Shot","Highland","Jumping Header","Karate Kick","Knuckleball Free Kick","Minefield","Point Of View","Power Shot","Pull Back Behind","Pure Lure","Ricochet","Right In Two","Rolling Shot","Rotational Shot","Serve To Volley","Slalom Shot","Step Over Shot","Stop Skip Shot","Trivela","Zig Zag Shot"],
+"Dribbelen":["Close Control","El Marseille","Fake Rabona Turn","Figure-8","Lambreta","Slalom Dribbel","Snelheid Dribbel","Kapbeweging","Step Over","Cruyff Turn","Roulette","Body Feint"],
+"Passen":["Muur Passen","1x Raken","Lange Pass","Links Passen","Steekpass","Wandpass","Pass en Sprint","Korte Combinatie"],
+"Balcontrole":["Hooghouden","Zool Rol","Tikken op de Bal","Dood Aannemen","Borst Aannemen","Dij Aannemen"],
+"Middenveld":["Kijk om je Heen","Open Draaien","Combinatie","Steekpass","Poorten Passen","Draaien in de Ruimte"],
+"Snelheid":["Sprint Dribbel","Versnellen na Kap","Zigzag Sprint","Reactie Sprint"],
+"Coördinatie":["Ladder Voetenwerk","Tikken Links Rechts","Spring en Land","Balans met Bal"],
+"Opwarmen":["Rustig Dribbelen","Zool Rollen","Korte Passes","Hooghouden Rustig"],
+"Hooghouden":["Hooghouden Record","Links Rechts Hooghouden","Hooghouden en Vangen","Neck Stall"],
+"Poorten":["Pass door Poortje","Dribbel door Poortje","Poorten Circuit"],
+"Conditie en fitness":["Sprintjes","Squats","Plank","Burpees"],
+"Letselpreventie":["Enkel Balans","Knie Buigen","Heup Mobiliteit","Rustig Strekken"]};
+const catNamen={"Schieten":"SCHOT","Conditie en fitness":"FYSIEK","Middenveld":"POORTEN"};
+const verbeteringen={"Schieten":["Eerste aanraking","Nauwkeurigheid van het schot","Receptie","Versnelling"],"Dribbelen":["Anticipatie","Balans","Balcontrole","Dribbelen","Voetenwerk"],"Passen":["Nauwkeurigheid","Eerste aanraking","Overzicht","Tempo"],"Balcontrole":["Balgevoel","Eerste aanraking","Coördinatie","Zelfvertrouwen"],"Middenveld":["Overzicht","Open draaien","Passen","Beslissingen maken"],"Conditie en fitness":["Conditie","Snelheid","Kracht","Uithoudingsvermogen"]};
+
+function openPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.remove("open"));document.getElementById(p).classList.add("open");document.querySelectorAll(".balk button").forEach(x=>x.classList.remove("active"));let b=document.getElementById("b-"+p);if(b)b.classList.add("active");window.scrollTo(0,0)}
+function videoKnoppen(zoek){const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);return `<div class="videoKnoppen"><a class="tutorial" target="_blank" href="${yt(zoek+" tutorial uitleg")}">▶ Tutorial</a><a class="uitvoering" target="_blank" href="${yt(zoek+" oefening voordoen")}">▶ Uitvoering</a></div>`}
+function vandaagKey(d=new Date()){return d.toISOString().slice(0,10)}
+function voegMinutenToe(min){minuten[vandaagKey()]=(minuten[vandaagKey()]||0)+min;localStorage.minuten=JSON.stringify(minuten);tekenHome()}
+function berekenStreak(){let s=0,d=new Date();if(!minuten[vandaagKey(d)])d.setDate(d.getDate()-1);while(minuten[vandaagKey(d)]){s++;d.setDate(d.getDate()-1)}return s}
+const scoreEl=document.getElementById("score"),gedaanEl=document.getElementById("gedaan");
+function update(){scoreEl.textContent=score;score2.textContent=score;gedaanEl.textContent=gedaan;gedaan2.textContent=gedaan;localStorage.score=score;localStorage.gedaan=gedaan}
+function tekenHome(){const namen=["Ma","Di","Wo","Do","Vr","Za","Zo"],nu=new Date(),ma=new Date(nu);ma.setDate(nu.getDate()-((nu.getDay()+6)%7));let html="";for(let i=0;i<7;i++){const d=new Date(ma);d.setDate(ma.getDate()+i);html+=`<div class="dag ${vandaagKey(d)===vandaagKey()?"vandaag":""}">${namen[i]}<b>${minuten[vandaagKey(d)]||0}</b>min</div>`}homeBlok.innerHTML=`<div style="font-size:20px;font-weight:900">🔥 ${berekenStreak()} dagen streak</div><div style="opacity:.75;margin-top:4px">Deze week getraind</div><div class="week">${html}</div>`;streak2.textContent=berekenStreak();minuten2.textContent=Object.values(minuten).reduce((a,b)=>a+b,0)}
+function klaar(b,min=5){if(b.disabled)return;b.textContent="✅ Gedaan!";b.disabled=true;score+=10;gedaan++;update();voegMinutenToe(min)}
+
+const volgordeCats=["Schieten","Passen","Dribbelen","Conditie en fitness","Snelheid","Letselpreventie","Coördinatie","Poorten","Opwarmen","Hooghouden","Balcontrole","Middenveld"];
+categorieen.innerHTML=`
+<div class="blok" onclick="openPage('programs');tekenContinue()" style="height:170px;background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl("photo-1431324155629-1a6deb1dec8d")}')">Programs<small>28 dagen 🔥</small></div>
+<div class="blok" onclick="openPage('challenges')" style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl(fotos.Passen)}')">Challenges<small>Peil 0</small></div>
+${volgordeCats.map((n,i)=>`<div class="blok" onclick="kies('${n}')" style="height:${[330,190,260,300,190,190,190,190,190,230,190,190][i]}px;background-image:linear-gradient(transparent 45%,rgba(0,0,0,.75)),url('${fotoUrl(fotos[n]||fotos.Dribbelen)}')">${catNamen[n]||n.toUpperCase()}<small>Peil ${n==="Schieten"||n==="Passen"?1:0}</small></div>`).join("")}`;
+
+function kies(naam){
+  const mooi=catNamen[naam]?catNamen[naam][0]+catNamen[naam].slice(1).toLowerCase():naam;
+  titel.textContent="‹ "+mooi;
+  lijst.innerHTML=extraData[naam].map((o,i)=>`
+  <div class="oefKaart" onclick="openOefening('${naam}','${o}','Doe ${o} correct uit. Kijk eerst het filmpje!')" style="background-image:url('${fotoUrl(fotos[naam]||fotos.Dribbelen)}')">
+  <b>${o}</b><span class="onder">Onder-${[6,10,12,14,15,16,18][i%7]} 🎧</span>
+  <span class="spullen">⚽ ×1 &nbsp; 🥅 ×1 &nbsp; 🔺 ×${(i%10)+1}</span><span class="ster">★</span></div>`).join("");
+  openPage("oefeningen");
+}
+function openOefening(cat,naam,uitleg){
+  huidigeOefening={cat,naam,uitleg};
+  detailHero.style.backgroundImage=`linear-gradient(transparent 45%,#020b18),url('${fotoUrl(fotos[cat]||fotos.Schieten)}')`;
+  detailTitel.textContent=naam;
+  detailInfo.innerHTML=`<span>🎧 Semi Pro</span><span>🔁 6 Herhalingen</span><span>⏱️ 1 minuut</span><span>🧍 Onder-14</span><span>📏 30 m</span><span>🔥 25 kcal</span>`;
+  detailTags.innerHTML=(verbeteringen[cat]||verbeteringen.Dribbelen).map(t=>`<span>${t}</span>`).join("");
+  detailVideos.innerHTML=videoKnoppen(cat+" "+naam+" voetbal");
+  detailPlay.onclick=()=>window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(cat+" "+naam+" voetbal tutorial"),"_blank");
+  openPage("oefDetail");
+}
+function stopAlles(){clearInterval(repInterval);stopTimer()}
+function beginTraining(){
+  if(huidigeOefening.cat==="Schieten"||/shot|volley/i.test(huidigeOefening.naam)){
+    links=0;rechts=0;gemist=0;ingediend=false;schietTitel.textContent="10 × "+huidigeOefening.naam;tekenStand();openPage("schietScherm");return;
+  }
+  if(huidigeOefening.cat==="Conditie en fitness"||huidigeOefening.cat==="Letselpreventie"){
+    trainingTitel.textContent=huidigeOefening.naam;trainingUitleg.textContent=huidigeOefening.uitleg;
+    secondenOver=240;gepauzeerd=false;pauzeKnop.textContent="⏸️ Pauze";tekenTimer();openPage("trainingScherm");stopTimer();
+    timerInterval=setInterval(()=>{if(gepauzeerd)return;secondenOver--;tekenTimer();if(secondenOver<=0){stopTimer();alert("Tijd is om! 🔥")}},1000);return;
+  }
+  repNr=1;repTijden=[];repTitel.textContent=huidigeOefening.naam;
+  repCirkel.classList.remove("groen");
+  repTekst.innerHTML=`Voer 6 herhalingen<br>correct uit.<br>Ik zal je tijd bijhouden.`;
+  repKnoppen.innerHTML=`<div class="knoppenRij"><button class="rondeKnop" onclick="startRep()">BEGIN</button><button class="voetKnop">👟</button></div>`;
+  tekenBollen();openPage("repScherm");
+}
+function tekenBollen(){repBollen.innerHTML=[1,2,3].map(i=>`<div class="repBol ${i===repNr?"nu":""}">${repTijden[i-1]&&i<repNr?"✓":i}${repTijden[i-1]?`<small>${repTijden[i-1]} s</small>`:""}</div>`).join("")}
+function startRep(){
+  repKnoppen.innerHTML="";repCirkel.classList.remove("groen");
+  repTekst.innerHTML=`<b style="font-size:30px">MAAK JE KLAAR IN</b>`;tekenBollen();
+  setTimeout(()=>{let tel=5;repCirkel.classList.add("groen");
+    const aftel=setInterval(()=>{repTekst.innerHTML=`<div class="cirkelGroot">${tel}</div>`;tel--;
+      if(tel<0){clearInterval(aftel);repTekst.innerHTML=`<div class="cirkelGroot">GO</div>`;setTimeout(startStopwatch,600)}},1000);
+  },900);
+}
+function startStopwatch(){
+  repCirkel.classList.remove("groen");repStart=Date.now();
+  repKnoppen.innerHTML=`<button class="rondeKnop grijs" id="voltooiKnop" onclick="voltooiRep()">VOLTOOI DE HERHALING</button>`;
+  repInterval=setInterval(()=>{const s=(Date.now()-repStart)/1000;
+    repTekst.innerHTML=`<div class="cirkelGroot">${s.toFixed(1).replace(".",",")}</div>`;
+    if(s>3)document.getElementById("voltooiKnop").classList.remove("grijs")},100);
+}
+function voltooiRep(){
+  clearInterval(repInterval);
+  const tijd=((Date.now()-repStart)/1000).toFixed(2).replace(".",",");
+  repTijden[repNr-1]=tijd;
+  repTekst.innerHTML=`<div class="cirkelGroot" style="font-size:76px">${tijd}</div><div>JOUW TIJD</div>`;
+  repKnoppen.innerHTML="";tekenBollen();
+  setTimeout(()=>{repTekst.innerHTML=`Heb je deze rep correct<br>uitgevoerd?`;
+    repKnoppen.innerHTML=`<div class="knoppenRij"><button class="rondeKnop rood" onclick="repAntwoord(false)">✕</button><button class="rondeKnop" onclick="repAntwoord(true)">✓</button></div>`},1400);
+}
+function repAntwoord(goed){
+  if(!goed){repTijden[repNr-1]=null;startRep();return}
+  if(repNr>=3){score+=15;gedaan++;update();voegMinutenToe(4);repCirkel.classList.add("groen");
+    repTekst.innerHTML=`<div class="cirkelGroot">✓</div><div>KLAAR! +15 🏆</div>`;
+    repKnoppen.innerHTML=`<button class="beginKnop" onclick="openPage('home')">PRESTATIES INDIENEN</button>`;tekenBollen();return}
+  repNr++;repCirkel.classList.add("groen");
+  repTekst.innerHTML=`<div class="cirkelGroot">${6-(repNr-1)*2}</div><div>REPS VERTROKKEN</div><div style="margin-top:18px;font-size:34px">👟</div><div>${repNr===2?"TRAIN JE LINKERVOET":"TRAIN JE RECHTERVOET"}</div>`;
+  repKnoppen.innerHTML=`<div class="knoppenRij"><button class="voetKnop">👟</button><button class="rondeKnop" onclick="startRep()">VOLGENDE HERHALING</button></div>`;
+  tekenBollen();
+}
+function tekenTimer(){timer.textContent=Math.floor(secondenOver/60)+":"+String(secondenOver%60).padStart(2,"0")}
+function pauzeer(){gepauzeerd=!gepauzeerd;pauzeKnop.textContent=gepauzeerd?"▶ Verder":"⏸️ Pauze"}
+function stopTimer(){clearInterval(timerInterval)}
+function trainingKlaar(b){stopTimer();klaar(b,4);setTimeout(()=>openPage("train"),600)}
+function tekenStand(){schotNr.textContent=links+rechts+gemist;goals.textContent=links+rechts;missers.textContent=gemist}
+function nieuweSchot(waar){if(links+rechts+gemist>=10)return;if(waar==="links")links++;if(waar==="rechts")rechts++;if(waar==="gemist")gemist++;tekenStand();if(links+rechts+gemist===10)setTimeout(toonResultaat,300)}
+function ongedaan(){if(gemist>0)gemist--;else if(rechts>0)rechts--;else if(links>0)links--;tekenStand()}
+function toonResultaat(){resultaatTitel.textContent="10 × "+huidigeOefening.naam;linksGetal.textContent=links;rechtsGetal.textContent=rechts;gemistBoven.textContent=gemist;doelenGroot.textContent=links+rechts;gemistGroot.textContent=gemist;openPage("resultaatScherm")}
+function resetSchieten(){links=0;rechts=0;gemist=0;tekenStand();openPage("schietScherm")}
+function indienen(){if(ingediend)return;ingediend=true;const d=links+rechts;score+=d*2;gedaan++;update();voegMinutenToe(4);alert(`Ingediend! 🔥\n\n✅ ${d} doelen\n❌ ${gemist} gemist\n🏆 +${d*2} punten`);openPage("home")}
+
+const challenges=[["🎯 Crossbar Challenge","Raak de lat van het doel in 10 schoten.","Zre-uH2p4M0"],["😎 Crossbar met twist","Raak de lat, maar dan moeilijker.","DTb7a7y-c70"],["⚽ Hooghouden Challenge","Houd de bal zo lang mogelijk hoog.",""],["🗑️ Bin Challenge","Chip de bal in een bak.",""],["👟 Weak Foot Challenge","Alles alleen met je zwakke been.",""],["🎯 Target Challenge","Raak de flesjes in het doel om.",""]];
+challengeLijst.innerHTML=challenges.map(c=>`<div class="challenge"><b>${c[0]}</b><p>${c[1]}</p>${c[2]?`<iframe src="https://www.youtube.com/embed/${c[2]}" allowfullscreen></iframe>`:""}${videoKnoppen(c[0]+" voetbal")}<button class="groen" onclick="klaar(this,10)">Gelukt! +10 🏆</button></div>`).join("");
+
+const programmas=[["Perfect First Touch in 28 Days",28,"first touch voetbal training"],["Ball Control Mastery Basics",14,"ball control voetbal oefeningen"],["Magic First Touch",21,"first touch aannemen voetbal"],["Level 2. Dribbling",21,"dribbelen voetbal oefeningen"],["Speed, Agility & Finishing",28,"snelheid en schieten voetbal training"],["Level 1. Home Training With The Ball",14,"voetbal training thuis balcontrole"],["Ball Mastery",28,"ball mastery voetbal oefeningen"],["Dribbling",21,"dribbel oefeningen voetbal"],["Passing & First Touch",21,"passen en aannemen voetbal"],["Juggling & Ball Control",14,"hooghouden balcontrole oefeningen"],["Speed, Agility & Shooting",28,"sprint en schieten voetbal"],["Mobility & Flexibility",14,"mobiliteit stretching voetballers"],["Strength",21,"kracht training voetballers thuis"],["Home Training",14,"voetbal thuis training"],["Weak Foot in 21 Days",21,"zwakke been voetbal training"],["Shooting Power in 28 Days",28,"hard schieten voetbal training"],["1v1 Moves in 21 Days",21,"1 tegen 1 schijnbewegingen voetbal"],["First Touch & Turning in 14 Days",14,"aannemen en open draaien voetbal"],["Speed in 14 Days",14,"sneller worden voetballer sprint"],["Juggling in 30 Days",30,"hooghouden leren voetbal"],["Passing Accuracy in 21 Days",21,"nauwkeurig passen voetbal"],["Defending in 14 Days",14,"verdedigen voetbal oefeningen"],["Heading in 14 Days",14,"koppen voetbal training"],["Goalkeeper Basics in 21 Days",21,"keeper training oefeningen"]];
+const oefPool=["basis oefening","snelheid oefening","links en rechts oefening","1 minuut challenge","techniek oefening","balcontrole oefening","schijnbeweging oefening","aannemen en draaien","korte sprint oefening","zwakke been oefening","precisie oefening","eind challenge"];
+const progFotos=Object.values(fotos);
+progLijst.innerHTML=programmas.map((p,i)=>`<div class="prog" onclick="openProgram(${i})" style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl(progFotos[i%progFotos.length])}')">${p[0]}<small>● PROGRAM • ${p[1]} dagen</small></div>`).join("");
+function tekenContinue(){if(!laatsteProgram){continueBlok.innerHTML="";return}const i=programmas.findIndex(p=>p[0]===laatsteProgram);if(i<0)return;const dag=Math.min((voortgang[laatsteProgram]||0)+1,programmas[i][1]);continueBlok.innerHTML=`<div class="kaart" style="margin-bottom:18px"><b style="font-size:21px">${laatsteProgram}</b><p style="opacity:.8">Dag ${dag} van ${programmas[i][1]}</p><button class="knop" onclick="openProgram(${i})">▶ CONTINUE TRAINING</button></div>`}
+function openProgram(i){const[naam,dagen,zoek]=programmas[i];laatsteProgram=naam;localStorage.laatsteProgram=naam;const gedaanTot=voortgang[naam]||0;progTitel.textContent=naam;progInfo.textContent=dagen+" dagen • 2 oefeningen per dag • je bent bij dag "+Math.min(gedaanTot+1,dagen);progDagen.innerHTML="";for(let dag=1;dag<=dagen;dag++){const o1=oefPool[(dag*2-2)%oefPool.length],o2=oefPool[(dag*2-1)%oefPool.length];progDagen.innerHTML+=`<div class="dagKaart ${dag===gedaanTot+1?"nu":""} ${dag<=gedaanTot?"af":""}" id="dag${dag}"><b style="font-size:20px">Dag ${dag} ${dag<=gedaanTot?"✅":""}</b><p class="klikOef" onclick="openOefening('Dribbelen','${o1}','Doe deze oefening correct uit.')" style="margin-bottom:0">1. ${o1} ›</p>${videoKnoppen(zoek+" "+o1)}<p class="klikOef" onclick="openOefening('Dribbelen','${o2}','Doe deze oefening correct uit.')" style="margin-bottom:0">2. ${o2} ›</p>${videoKnoppen(zoek+" "+o2)}<button class="groen" onclick="dagKlaar('${naam}',${dag},this)">Dag klaar +10 🏆</button></div>`}openPage("programDetail");const nu=document.getElementById("dag"+Math.min(gedaanTot+1,dagen));if(nu)setTimeout(()=>nu.scrollIntoView({behavior:"smooth"}),100)}
+function dagKlaar(naam,dag,b){if(dag>(voortgang[naam]||0)){voortgang[naam]=dag;localStorage.voortgang=JSON.stringify(voortgang)}klaar(b,15);tekenContinue()}
+
+let gekozenCat="Dribbelen",gekozenTijd=20,gekozenDagen=3,gekozenWeken=2;
+const besteDagen={1:["Woensdag"],2:["Dinsdag","Vrijdag"],3:["Maandag","Woensdag","Vrijdag"],4:["Maandag","Dinsdag","Donderdag","Vrijdag"],5:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag"],6:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag"],7:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"]};
+nieuwPlan.innerHTML=`<div class="vraag">1. Wat wil je verbeteren? ⚽</div><div class="keuze" id="catKeuze"></div><div class="vraag">2. Kies je oefeningen ✅</div><div id="oefKeuze"></div><div class="vraag">3. Hoelang per keer? ⏱️</div><div class="keuze" id="tijdKeuze"></div><div class="vraag">4. Hoeveel dagen per week? 📅</div><div class="keuze" id="dagenKeuze"></div><div class="vraag">5. Hoeveel weken? 🔥</div><div class="keuze" id="wekenKeuze"></div><button class="knop" onclick="maakPlan()">✅ Trainingsplan maken</button>`;
+function maakKnoppen(id,opties,fn){const el=document.getElementById(id);opties.forEach(o=>{const b=document.createElement("button");b.textContent=o.label;if(o.actief)b.classList.add("active");b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");fn(o.waarde)};el.appendChild(b)})}
+function toonOefKeuze(){oefKeuze.innerHTML=extraData[gekozenCat].slice(0,6).map((o,i)=>`<label class="oefKeuze"><input type="checkbox" value="${o}" ${i<2?"checked":""}>${o}</label>`).join("")}
+maakKnoppen("catKeuze",Object.keys(extraData).map(c=>({label:c,waarde:c,actief:c===gekozenCat})),v=>{gekozenCat=v;toonOefKeuze()});
+maakKnoppen("tijdKeuze",[10,15,20,30,45,60].map(t=>({label:t+" min",waarde:t,actief:t===20})),v=>gekozenTijd=v);
+maakKnoppen("dagenKeuze",[1,2,3,4,5,6,7].map(d=>({label:d+" dagen",waarde:d,actief:d===3})),v=>gekozenDagen=v);
+maakKnoppen("wekenKeuze",[1,2,3,4].map(w=>({label:w+" weken",waarde:w,actief:w===2})),v=>gekozenWeken=v);
+toonOefKeuze();
+function maakPlan(){const oef=[...oefKeuze.querySelectorAll("input:checked")].map(x=>x.value);if(!oef.length){alert("Kies eerst minstens 1 oefening ⚽");return}plannen.push({id:Date.now(),cat:gekozenCat,oefeningen:oef,tijd:gekozenTijd,dagen:gekozenDagen,weken:gekozenWeken,weekDagen:besteDagen[gekozenDagen],gedaan:false});localStorage.plannen=JSON.stringify(plannen);nieuwPlan.style.display="none";toonTab("bezig");alert("Je trainingsdagen zijn: "+besteDagen[gekozenDagen].join(", ")+" 📅")}
+function toonTab(tab){huidigeTab=tab;tabBezig.classList.toggle("active",tab==="bezig");tabGedaan.classList.toggle("active",tab==="gedaan");tekenPlannen()}
+function tekenPlannen(){const l=plannen.filter(p=>huidigeTab==="gedaan"?p.gedaan:!p.gedaan);if(!l.length){planLijst.innerHTML=`<div class="leeg">Je hebt geen ${huidigeTab==="gedaan"?"gedane":"geplande"} trainingsplannen.<br><br>Tijd om een nieuwe te maken en te blijven pushen!</div>`;return}planLijst.innerHTML=l.map(p=>`<div class="planItem"><b style="font-size:20px">⚽ ${p.cat}</b><p style="opacity:.85;line-height:1.6">✅ ${(p.oefeningen||[]).join("<br>✅ ")}<br>⏱️ ${p.tijd} minuten per keer<br>📅 ${p.dagen} dagen per week<br>🗓️ ${(p.weekDagen||[]).join(", ")}<br>🔥 ${p.weken} weken lang</p>${p.gedaan?"✅ Gedaan":`<button class="groen" onclick="planGedaan(${p.id})">Klaar ✅</button>`}</div>`).join("")}
+function planGedaan(id){const p=plannen.find(x=>x.id===id);p.gedaan=true;localStorage.plannen=JSON.stringify(plannen);voegMinutenToe(p.tijd||20);tekenPlannen()}
+
+update();tekenHome();tekenPlannen();tekenContinue();
+</script></body></html><!DOCTYPE html>
+<html lang="nl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spelmaker</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:radial-gradient(circle at top,#14532d,#04150b 65%);color:white;padding:22px 18px 110px;min-height:100vh}
+h1{font-size:34px;margin:8px 0}.sub{opacity:.75;margin-bottom:20px}
+.page{display:none}.page.open{display:block}
+.kaart{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.groot{font-size:32px;font-weight:900}
+.knop,.beginKnop{width:100%;border:0;border-radius:999px;padding:20px;margin-top:16px;background:#22c55e;color:white;font-size:18px;font-weight:900}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.dag{background:rgba(255,255,255,.08);border-radius:15px;padding:11px 2px;text-align:center;font-size:13px}
+.dag b{display:block;font-size:16px;margin-top:5px}.dag.vandaag{background:#22c55e}
+#categorieen{columns:2;column-gap:14px}
+.blok{break-inside:avoid;margin-bottom:14px;border-radius:18px;padding:16px;height:190px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;font-weight:900;text-transform:uppercase;text-shadow:0 2px 8px black}
+.blok small{font-weight:400;text-transform:none}
+.blok:nth-child(1){height:170px}.blok:nth-child(3){height:330px}.blok:nth-child(6){height:290px}.blok:nth-child(7){height:230px}
+.oefening,.dagKaart,.challenge,.planItem{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:18px;margin-bottom:14px}
+.oefening p,.challenge p{opacity:.85;line-height:1.45}.klikOef{cursor:pointer}
+.groen{background:#22c55e;color:white;border:0;padding:12px 17px;border-radius:13px;font-weight:900}
+.terug{background:none;border:0;color:white;font-size:17px;font-weight:800;padding:0}
+.videoKnoppen{display:flex;gap:8px;margin:9px 0 15px}
+.videoKnoppen a{flex:1;text-align:center;text-decoration:none;color:white;padding:12px 4px;border-radius:12px;font-weight:900;font-size:14px}
+.tutorial{background:#ff0000}.uitvoering{background:#2563eb}
+.progGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.prog{height:210px;border-radius:20px;padding:15px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;font-weight:900;text-shadow:0 2px 8px black}
+.prog small{color:#4ade80;margin-top:5px}.dagKaart.nu{border:2px solid #22c55e}.dagKaart.af{opacity:.55}
+.tabs{display:flex;margin:20px -18px 26px;border-bottom:1px solid rgba(255,255,255,.15)}
+.tabs button{flex:1;background:none;border:0;color:white;font-size:18px;padding:14px}
+.tabs button.active{color:#22c55e;border-bottom:3px solid #22c55e}
+.leeg{text-align:center;font-size:20px;line-height:1.5;margin:70px 15px}
+.keuze{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px}
+.keuze button{background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2);padding:12px 15px;border-radius:999px;font-weight:800}
+.keuze button.active{background:#22c55e}.vraag{font-size:20px;font-weight:900;margin:22px 0 12px}
+.oefKeuze{display:block;background:rgba(255,255,255,.08);padding:15px;border-radius:16px;margin-bottom:10px}
+.oefKeuze input{transform:scale(1.4);margin-right:10px}
+.balk{position:fixed;left:12px;right:12px;bottom:12px;background:rgba(8,35,19,.94);border:1px solid rgba(255,255,255,.15);border-radius:24px;display:flex;padding:7px;z-index:99}
+.balk button{flex:1;background:none;border:0;color:white;padding:9px 2px;border-radius:17px;font-weight:800;font-size:13px}
+.balk button.active{background:#22c55e}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:8px 0}
+/* oefening detail */
+.hero{height:330px;margin:-22px -18px 0;background-size:cover;background-position:center;position:relative}
+.play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:#22c55e;border:0;color:white;font-size:38px}
+.hero .terug{position:absolute;left:18px;top:20px;font-size:32px;text-shadow:0 2px 8px black}
+.oefTitel{font-size:38px;font-weight:900;text-transform:uppercase;margin:18px 0}
+.infoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 8px;font-size:15px;margin-bottom:28px}
+.label{font-size:19px;font-weight:800;letter-spacing:1px;margin:24px 0 13px}
+.tags{display:flex;flex-wrap:wrap;gap:9px}.tags span{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 14px}
+.nodig{font-size:19px;display:flex;gap:28px}.timer{font-size:76px;font-weight:900;text-align:center;margin:45px 0 10px}
+/* schieten + resultaat */
+#schietScherm,#resultaatScherm{background:#020b18;margin:-22px -18px -110px;padding:26px 22px 110px;min-height:100vh;font-family:Arial Narrow,Arial,sans-serif}
+#schietScherm .terug,#resultaatScherm .terug{font-size:22px;font-weight:400}
+.doelWrap{margin-top:120px;cursor:pointer}
+.doel{display:flex;height:132px;border:5px solid #d7dde3;border-bottom:0;background:repeating-linear-gradient(45deg,transparent 0 7px,rgba(255,255,255,.28) 7px 8px),repeating-linear-gradient(-45deg,transparent 0 7px,rgba(255,255,255,.28) 7px 8px),#07111f}
+.groenVak{width:21%;background:rgba(34,197,94,.88);box-shadow:inset 14px 0 0 rgba(255,255,255,.14),inset -14px 0 0 rgba(0,0,0,.12);cursor:pointer}
+.midden{flex:1}
+.gras{height:48px;margin:0 -22px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 3px,transparent 3px 7px),linear-gradient(#7da33a,#49651f 55%,#2f4715);box-shadow:0 18px 22px rgba(0,0,0,.55)}
+.schietTekst{text-align:center;font-size:20px;line-height:1.55;margin:80px 25px 25px}
+.stand{display:flex;justify-content:center;gap:14px;font-weight:900}
+.stand span{background:rgba(255,255,255,.1);padding:13px 18px;border-radius:16px}
+#gemistBoven{color:#ff4b33;font-size:23px;text-align:center;margin:72px 0 30px}
+.vakGetal{display:flex;align-items:center;justify-content:center;font-size:23px}
+.groteStand{display:flex;justify-content:center;gap:105px;text-align:center;margin:62px 0 52px}
+.groteStand b{font-size:104px;font-weight:300;line-height:1}
+.groteStand div div{font-size:21px;letter-spacing:1.5px;margin-top:14px}
+.resetKnop{width:100%;background:#ff4b33;color:white;border:0;border-radius:999px;padding:23px;font-size:19px;letter-spacing:.6px;margin-bottom:18px}
+#resultaatScherm .beginKnop{background:#2fbf5a;padding:23px;font-weight:500;letter-spacing:.6px;margin-top:0}
+</style></head>
+<body>
+
+<section id="home" class="page open">
+<div>⚽ SPELMAKER</div><h1>Hoi kampioen 👋</h1><p class="sub">Klaar om vandaag beter te worden?</p>
+<div class="kaart" id="homeBlok"></div>
+<div class="grid" style="margin-top:14px">
+<div class="kaart">🏆 Score<div class="groot" id="score">0</div></div>
+<div class="kaart">✅ Gedaan<div class="groot" id="gedaan">0</div></div></div>
+<button class="knop" onclick="openPage('train')">⚽ Ga trainen</button>
+<div class="kaart" style="margin-top:16px"><b>🎯 Doel van vandaag</b><p style="opacity:.8">Doe 4 oefeningen en verdien 40 punten.</p></div>
+</section>
+
+<section id="train" class="page"><h1 style="font-size:26px">Kies een trainingscategorie</h1><div id="categorieen"></div></section>
+<section id="oefeningen" class="page"><button class="terug" onclick="openPage('train')">← Terug</button><h1 id="titel"></h1><div id="lijst"></div></section>
+
+<section id="oefDetail" class="page">
+<div class="hero" id="detailHero"><button class="terug" onclick="openPage('train')">‹</button><button class="play" id="detailPlay">▶</button></div>
+<div class="oefTitel" id="detailTitel"></div><div class="infoGrid" id="detailInfo"></div>
+<div class="label">VERBETERT JE</div><div class="tags" id="detailTags"></div>
+<div class="label">JIJ HEBT NODIG</div><div class="nodig"><span>⚽ ×1</span><span>🥅 ×1</span><span>🔺 ×2</span></div>
+<div id="detailVideos" style="margin-top:26px"></div>
+<button class="beginKnop" onclick="beginTraining()">BEGIN MET TRAINING</button>
+</section>
+
+<section id="trainingScherm" class="page">
+<button class="terug" onclick="stopTimer();openPage('train')">‹ Stoppen</button>
+<h1 id="trainingTitel" style="text-transform:uppercase"></h1><p class="sub" id="trainingUitleg"></p>
+<div class="timer" id="timer">4:00</div><p style="text-align:center;opacity:.8">🔁 10 herhalingen</p>
+<button class="beginKnop" id="pauzeKnop" onclick="pauzeer()">⏸️ Pauze</button>
+<button class="beginKnop" style="background:white;color:black" onclick="trainingKlaar(this)">✅ Klaar +10 🏆</button>
+</section>
+
+<section id="schietScherm" class="page">
+<button class="terug" onclick="openPage('train')">‹ &nbsp;<span id="schietTitel"></span></button>
+<div class="doelWrap" onclick="nieuweSchot('gemist')">
+<div class="doel">
+<div class="groenVak" onclick="event.stopPropagation();nieuweSchot('links')"></div>
+<div class="midden"></div>
+<div class="groenVak" onclick="event.stopPropagation();nieuweSchot('rechts')"></div>
+</div><div class="gras"></div></div>
+<div class="schietTekst">Raak de groene doelgebieden aan om de door jou gescoorde doelpunten bij te houden.<br><br>Tik ergens buiten de groene doelgebieden om je missers bij te houden.</div>
+<div class="stand"><span>⚽ <span id="schotNr">0</span>/10</span><span>✅ <span id="goals">0</span></span><span>❌ <span id="missers">0</span></span></div>
+<button class="beginKnop" style="background:white;color:black" onclick="ongedaan()">↩️ Ongedaan maken</button>
+</section>
+
+<section id="resultaatScherm" class="page">
+<button class="terug" onclick="openPage('train')">‹ &nbsp;<span id="resultaatTitel"></span></button>
+<div id="gemistBoven">0</div>
+<div class="doel"><div class="groenVak vakGetal" id="linksGetal">0</div><div class="midden"></div><div class="groenVak vakGetal" id="rechtsGetal">0</div></div>
+<div class="gras"></div>
+<div class="groteStand">
+<div><b style="color:#22c55e" id="doelenGroot">0</b><div>DOELEN</div></div>
+<div><b style="color:#ff4b33" id="gemistGroot">0</b><div>GEMIST</div></div></div>
+<button class="resetKnop" onclick="resetSchieten()">RESET HET</button>
+<button class="beginKnop" onclick="indienen()">PRESTATIES INDIENEN</button>
+</section>
+
+<section id="challenges" class="page"><button class="terug" onclick="openPage('train')">← Terug</button><h1>Challenges 🏆</h1><p class="sub">Bekijk de video en probeer het zelf</p><div id="challengeLijst"></div></section>
+<section id="programs" class="page"><button class="terug" onclick="openPage('train')">← Terug</button><h1 style="font-size:28px">● ALL PROGRAMS</h1><div id="continueBlok"></div><div class="progGrid" id="progLijst"></div></section>
+<section id="programDetail" class="page"><button class="terug" onclick="openPage('programs')">← Terug</button><h1 id="progTitel" style="font-size:29px"></h1><p class="sub" id="progInfo"></p><div id="progDagen"></div></section>
+
+<section id="plan" class="page"><h1 style="font-size:28px">Trainingsplannen</h1>
+<div class="tabs"><button id="tabBezig" class="active" onclick="toonTab('bezig')">Bezig</button><button id="tabGedaan" onclick="toonTab('gedaan')">Gedaan</button></div>
+<div id="planLijst"></div><div id="nieuwPlan" style="display:none"></div>
+<button class="knop" onclick="nieuwPlan.style.display='block'">NIEUW TRAININGSPLAN</button></section>
+
+<section id="stats" class="page"><h1>Statistieken 📊</h1><p class="sub">Zo goed ben je bezig</p>
+<div class="grid">
+<div class="kaart">🏆 Punten<div class="groot" id="score2">0</div></div>
+<div class="kaart">🔥 Streak<div class="groot" id="streak2">0</div></div>
+<div class="kaart">✅ Oefeningen<div class="groot" id="gedaan2">0</div></div>
+<div class="kaart">⏱️ Minuten<div class="groot" id="minuten2">0</div></div></div></section>
+
+<nav class="balk">
+<button id="b-home" class="active" onclick="openPage('home')">🏠<br>Home</button>
+<button id="b-train" onclick="openPage('train')">⚽<br>Train</button>
+<button id="b-plan" onclick="openPage('plan')">📋<br>Plan</button>
+<button id="b-stats" onclick="openPage('stats')">📊<br>Statistieken</button>
+</nav>
+
+<script>
+let score=+localStorage.score||0,gedaan=+localStorage.gedaan||0;
+let minuten=JSON.parse(localStorage.minuten||"{}"),plannen=JSON.parse(localStorage.plannen||"[]");
+let voortgang=JSON.parse(localStorage.voortgang||"{}"),laatsteProgram=localStorage.laatsteProgram||"";
+let huidigeTab="bezig",huidigeOefening={},timerInterval=null,secondenOver=240,gepauzeerd=false;
+let links=0,rechts=0,gemist=0,ingediend=false;
+
+const data={
+"Dribbelen":["🏃‍♂️",["Slalom dribbel","Dribbel zigzag tussen 6 flesjes door. 5 rondjes."],["Snelheid dribbel","Dribbel snel heen en terug, bal dichtbij."],["Links en rechts","1 minuut links, 1 minuut rechts."],["Kapbeweging","Kap de bal en versnel weg. 10x per kant."]],
+"Schieten":["🎯",["Plaats schot","Mik rustig in de hoek. 15 schoten."],["Hard schot","Schiet met je wreef. 10 schoten."],["Zwakke been schot","Schiet alleen met links. 10 schoten."],["Volley schot","Gooi omhoog en schiet uit de lucht. 10x."]],
+"Passen":["👟",["Muur passen","Pass tegen de muur, neem in 1x aan. 3 min."],["1x raken","Speel direct terug tegen de muur. 3 min."],["Lange pass","Pass naar een mikpunt ver weg. 12x."],["Links passen","Alleen met links tegen de muur. 2 min."]],
+"Balcontrole":["⚽",["Hooghouden","Tel je record. 5 pogingen."],["Zool rol","Rol de bal links-rechts met je zool. 2 min."],["Tikken","Tik om de beurt bovenop de bal. 1 min."],["Dood aannemen","Gooi omhoog en leg hem stil neer. 15x."]],
+"Middenveld":["🧠",["Kijk om je heen","Kijk over je schouder vóór elke aanname."],["Open draaien","Neem aan en draai open. 12x."],["Combinatie","Pass, sprint 3 stappen, ontvang weer."],["Steekpass","Pass precies tussen 2 flesjes door. 15x."]],
+"Conditie en fitness":["💪",["Sprintjes","Sprint 20 meter, loop terug. 8x."],["Squats","3x 12 squats."],["Plank","3x 30 seconden."],["Burpees","3x 8 burpees."]]};
+const fotos={"Dribbelen":"photo-1517466787929-bc90951d0974","Schieten":"photo-1579952363873-27f3bade9f55","Passen":"photo-1522778119026-d647f0596c20","Balcontrole":"photo-1574629810360-7efbbe195018","Middenveld":"photo-1489944440615-453fc2b6a9a9","Conditie en fitness":"photo-1517836357463-d25dfeac3438"};
+const fotoUrl=id=>`https://images.unsplash.com/${id}?w=700`;
+const verbeteringen={"Schieten":["Eerste aanraking","Nauwkeurigheid van het schot","Receptie","Versnelling"],"Dribbelen":["Balcontrole","Snelheid","Schijnbewegingen","1 tegen 1"],"Passen":["Nauwkeurigheid","Eerste aanraking","Overzicht","Tempo"],"Balcontrole":["Balgevoel","Eerste aanraking","Coördinatie","Zelfvertrouwen"],"Middenveld":["Overzicht","Open draaien","Passen","Beslissingen maken"],"Conditie en fitness":["Conditie","Snelheid","Kracht","Uithoudingsvermogen"]};
+
+function openPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.remove("open"));document.getElementById(p).classList.add("open");document.querySelectorAll(".balk button").forEach(x=>x.classList.remove("active"));let b=document.getElementById("b-"+p);if(b)b.classList.add("active");window.scrollTo(0,0)}
+function videoKnoppen(zoek){const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);return `<div class="videoKnoppen"><a class="tutorial" target="_blank" href="${yt(zoek+" tutorial uitleg")}">▶ Tutorial</a><a class="uitvoering" target="_blank" href="${yt(zoek+" oefening voordoen")}">▶ Uitvoering</a></div>`}
+function vandaagKey(d=new Date()){return d.toISOString().slice(0,10)}
+function voegMinutenToe(min){minuten[vandaagKey()]=(minuten[vandaagKey()]||0)+min;localStorage.minuten=JSON.stringify(minuten);tekenHome()}
+function berekenStreak(){let s=0,d=new Date();if(!minuten[vandaagKey(d)])d.setDate(d.getDate()-1);while(minuten[vandaagKey(d)]){s++;d.setDate(d.getDate()-1)}return s}
+const scoreEl=document.getElementById("score"),gedaanEl=document.getElementById("gedaan");
+function update(){scoreEl.textContent=score;score2.textContent=score;gedaanEl.textContent=gedaan;gedaan2.textContent=gedaan;localStorage.score=score;localStorage.gedaan=gedaan}
+function tekenHome(){const namen=["Ma","Di","Wo","Do","Vr","Za","Zo"],nu=new Date(),ma=new Date(nu);ma.setDate(nu.getDate()-((nu.getDay()+6)%7));let html="";for(let i=0;i<7;i++){const d=new Date(ma);d.setDate(ma.getDate()+i);html+=`<div class="dag ${vandaagKey(d)===vandaagKey()?"vandaag":""}">${namen[i]}<b>${minuten[vandaagKey(d)]||0}</b>min</div>`}homeBlok.innerHTML=`<div style="font-size:20px;font-weight:900">🔥 ${berekenStreak()} dagen streak</div><div style="opacity:.75;margin-top:4px">Deze week getraind</div><div class="week">${html}</div>`;streak2.textContent=berekenStreak();minuten2.textContent=Object.values(minuten).reduce((a,b)=>a+b,0)}
+function klaar(b,min=5){if(b.disabled)return;b.textContent="✅ Gedaan!";b.disabled=true;score+=10;gedaan++;update();voegMinutenToe(min)}
+
+categorieen.innerHTML=`
+<div class="blok" onclick="openPage('programs');tekenContinue()" style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl("photo-1431324155629-1a6deb1dec8d")}')">Programs<small>28 dagen programma's 🔥</small></div>
+<div class="blok" onclick="openPage('challenges')" style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl(fotos.Passen)}')">Challenges<small>Van YouTube ▶</small></div>
+${["Schieten","Passen","Dribbelen","Conditie en fitness","Balcontrole","Middenveld"].map(n=>`<div class="blok" onclick="kies('${n}')" style="background-image:linear-gradient(transparent 45%,rgba(0,0,0,.75)),url('${fotoUrl(fotos[n])}')">${n==="Schieten"?"Schot":n==="Conditie en fitness"?"Fysiek":n}<small>Peil 0</small></div>`).join("")}`;
+
+function kies(naam){titel.textContent=data[naam][0]+" "+naam;lijst.innerHTML=data[naam].slice(1).map(o=>`<div class="oefening klikOef" onclick="openOefening('${naam}','${o[0]}','${o[1]}')"><b style="font-size:19px">${o[0]} ›</b><p>${o[1]}</p><p style="color:#4ade80;font-weight:800">▶ Bekijk oefening</p></div>`).join("");openPage("oefeningen")}
+function openOefening(cat,naam,uitleg){huidigeOefening={cat,naam,uitleg};detailHero.style.backgroundImage=`linear-gradient(transparent 45%,#04150b),url('${fotoUrl(fotos[cat]||fotos.Schieten)}')`;detailTitel.textContent=naam;detailInfo.innerHTML=`<span>🎧 Semi Pro</span><span>🔁 10 Herhalingen</span><span>⏱️ 4 minuten</span><span>🧍 Alleen</span><span>📏 30 m</span><span>🔥 25 kcal</span>`;detailTags.innerHTML=(verbeteringen[cat]||verbeteringen.Schieten).map(t=>`<span>${t}</span>`).join("");detailVideos.innerHTML=videoKnoppen(cat+" "+naam+" voetbal");detailPlay.onclick=()=>window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(cat+" "+naam+" voetbal tutorial"),"_blank");openPage("oefDetail")}
+
+function beginTraining(){
+  if(huidigeOefening.cat==="Schieten"||/schot|shot|volley/i.test(huidigeOefening.naam)){
+    links=0;rechts=0;gemist=0;ingediend=false;
+    schietTitel.textContent="10 × "+huidigeOefening.naam;tekenStand();openPage("schietScherm");return;
+  }
+  trainingTitel.textContent=huidigeOefening.naam;trainingUitleg.textContent=huidigeOefening.uitleg;
+  secondenOver=240;gepauzeerd=false;pauzeKnop.textContent="⏸️ Pauze";tekenTimer();openPage("trainingScherm");stopTimer();
+  timerInterval=setInterval(()=>{if(gepauzeerd)return;secondenOver--;tekenTimer();if(secondenOver<=0){stopTimer();alert("Tijd is om! 🔥")}},1000);
+}
+function tekenTimer(){timer.textContent=Math.floor(secondenOver/60)+":"+String(secondenOver%60).padStart(2,"0")}
+function pauzeer(){gepauzeerd=!gepauzeerd;pauzeKnop.textContent=gepauzeerd?"▶ Verder":"⏸️ Pauze"}
+function stopTimer(){clearInterval(timerInterval)}
+function trainingKlaar(b){stopTimer();klaar(b,4);setTimeout(()=>openPage("train"),600)}
+
+function tekenStand(){schotNr.textContent=links+rechts+gemist;goals.textContent=links+rechts;missers.textContent=gemist}
+function nieuweSchot(waar){if(links+rechts+gemist>=10)return;if(waar==="links")links++;if(waar==="rechts")rechts++;if(waar==="gemist")gemist++;tekenStand();if(links+rechts+gemist===10)setTimeout(toonResultaat,300)}
+function ongedaan(){if(gemist>0)gemist--;else if(rechts>0)rechts--;else if(links>0)links--;tekenStand()}
+function toonResultaat(){resultaatTitel.textContent="10 × "+huidigeOefening.naam;linksGetal.textContent=links;rechtsGetal.textContent=rechts;gemistBoven.textContent=gemist;doelenGroot.textContent=links+rechts;gemistGroot.textContent=gemist;openPage("resultaatScherm")}
+function resetSchieten(){links=0;rechts=0;gemist=0;tekenStand();openPage("schietScherm")}
+function indienen(){if(ingediend)return;ingediend=true;const d=links+rechts;score+=d*2;gedaan++;update();voegMinutenToe(4);alert(`Ingediend! 🔥\n\n✅ ${d} doelen\n❌ ${gemist} gemist\n🏆 +${d*2} punten`);openPage("home")}
+
+const challenges=[["🎯 Crossbar Challenge","Raak de lat van het doel in 10 schoten.","Zre-uH2p4M0"],["😎 Crossbar met twist","Raak de lat, maar dan moeilijker.","DTb7a7y-c70"],["⚽ Hooghouden Challenge","Houd de bal zo lang mogelijk hoog.",""],["🗑️ Bin Challenge","Chip de bal in een bak.",""],["👟 Weak Foot Challenge","Alles alleen met je zwakke been.",""],["🎯 Target Challenge","Raak de flesjes in het doel om.",""]];
+challengeLijst.innerHTML=challenges.map(c=>`<div class="challenge"><b>${c[0]}</b><p>${c[1]}</p>${c[2]?`<iframe src="https://www.youtube.com/embed/${c[2]}" allowfullscreen></iframe>`:""}${videoKnoppen(c[0]+" voetbal")}<button class="groen" onclick="klaar(this,10)">Gelukt! +10 🏆</button></div>`).join("");
+
+const programmas=[["Perfect First Touch in 28 Days",28,"first touch voetbal training"],["Ball Control Mastery Basics",14,"ball control voetbal oefeningen"],["Magic First Touch",21,"first touch aannemen voetbal"],["Level 2. Dribbling",21,"dribbelen voetbal oefeningen"],["Speed, Agility & Finishing",28,"snelheid en schieten voetbal training"],["Level 1. Home Training With The Ball",14,"voetbal training thuis balcontrole"],["Ball Mastery",28,"ball mastery voetbal oefeningen"],["Dribbling",21,"dribbel oefeningen voetbal"],["Passing & First Touch",21,"passen en aannemen voetbal"],["Juggling & Ball Control",14,"hooghouden balcontrole oefeningen"],["Speed, Agility & Shooting",28,"sprint en schieten voetbal"],["Mobility & Flexibility",14,"mobiliteit stretching voetballers"],["Strength",21,"kracht training voetballers thuis"],["Home Training",14,"voetbal thuis training"],["Weak Foot in 21 Days",21,"zwakke been voetbal training"],["Shooting Power in 28 Days",28,"hard schieten voetbal training"],["1v1 Moves in 21 Days",21,"1 tegen 1 schijnbewegingen voetbal"],["First Touch & Turning in 14 Days",14,"aannemen en open draaien voetbal"],["Speed in 14 Days",14,"sneller worden voetballer sprint"],["Juggling in 30 Days",30,"hooghouden leren voetbal"],["Passing Accuracy in 21 Days",21,"nauwkeurig passen voetbal"],["Defending in 14 Days",14,"verdedigen voetbal oefeningen"],["Heading in 14 Days",14,"koppen voetbal training"],["Goalkeeper Basics in 21 Days",21,"keeper training oefeningen"]];
+const oefPool=["basis oefening","snelheid oefening","links en rechts oefening","1 minuut challenge","techniek oefening","balcontrole oefening","schijnbeweging oefening","aannemen en draaien","korte sprint oefening","zwakke been oefening","precisie oefening","eind challenge"];
+const progFotos=Object.values(fotos);
+progLijst.innerHTML=programmas.map((p,i)=>`<div class="prog" onclick="openProgram(${i})" style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('${fotoUrl(progFotos[i%progFotos.length])}')">${p[0]}<small>● PROGRAM • ${p[1]} dagen</small></div>`).join("");
+function tekenContinue(){if(!laatsteProgram){continueBlok.innerHTML="";return}const i=programmas.findIndex(p=>p[0]===laatsteProgram);if(i<0)return;const dag=Math.min((voortgang[laatsteProgram]||0)+1,programmas[i][1]);continueBlok.innerHTML=`<div class="kaart" style="margin-bottom:18px"><b style="font-size:21px">${laatsteProgram}</b><p style="opacity:.8">Dag ${dag} van ${programmas[i][1]}</p><button class="knop" onclick="openProgram(${i})">▶ CONTINUE TRAINING</button></div>`}
+function openProgram(i){const[naam,dagen,zoek]=programmas[i];laatsteProgram=naam;localStorage.laatsteProgram=naam;const gedaanTot=voortgang[naam]||0;progTitel.textContent=naam;progInfo.textContent=dagen+" dagen • 2 oefeningen per dag • je bent bij dag "+Math.min(gedaanTot+1,dagen);progDagen.innerHTML="";for(let dag=1;dag<=dagen;dag++){const o1=oefPool[(dag*2-2)%oefPool.length],o2=oefPool[(dag*2-1)%oefPool.length];progDagen.innerHTML+=`<div class="dagKaart ${dag===gedaanTot+1?"nu":""} ${dag<=gedaanTot?"af":""}" id="dag${dag}"><b style="font-size:20px">Dag ${dag} ${dag<=gedaanTot?"✅":""}</b><p class="klikOef" onclick="openOefening('Schieten','${o1}','Doe deze oefening 10 keer. Kijk eerst het filmpje!')" style="margin-bottom:0">1. ${o1} ›</p>${videoKnoppen(zoek+" "+o1)}<p class="klikOef" onclick="openOefening('Schieten','${o2}','Doe deze oefening 10 keer. Kijk eerst het filmpje!')" style="margin-bottom:0">2. ${o2} ›</p>${videoKnoppen(zoek+" "+o2)}<button class="groen" onclick="dagKlaar('${naam}',${dag},this)">Dag klaar +10 🏆</button></div>`}openPage("programDetail");const nu=document.getElementById("dag"+Math.min(gedaanTot+1,dagen));if(nu)setTimeout(()=>nu.scrollIntoView({behavior:"smooth"}),100)}
+function dagKlaar(naam,dag,b){if(dag>(voortgang[naam]||0)){voortgang[naam]=dag;localStorage.voortgang=JSON.stringify(voortgang)}klaar(b,15);tekenContinue()}
+
+let gekozenCat="Dribbelen",gekozenTijd=20,gekozenDagen=3,gekozenWeken=2;
+const besteDagen={1:["Woensdag"],2:["Dinsdag","Vrijdag"],3:["Maandag","Woensdag","Vrijdag"],4:["Maandag","Dinsdag","Donderdag","Vrijdag"],5:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag"],6:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag"],7:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"]};
+nieuwPlan.innerHTML=`<div class="vraag">1. Wat wil je verbeteren? ⚽</div><div class="keuze" id="catKeuze"></div><div class="vraag">2. Kies je oefeningen ✅</div><div id="oefKeuze"></div><div class="vraag">3. Hoelang per keer? ⏱️</div><div class="keuze" id="tijdKeuze"></div><div class="vraag">4. Hoeveel dagen per week? 📅</div><div class="keuze" id="dagenKeuze"></div><div class="vraag">5. Hoeveel weken? 🔥</div><div class="keuze" id="wekenKeuze"></div><button class="knop" onclick="maakPlan()">✅ Trainingsplan maken</button>`;
+function maakKnoppen(id,opties,fn){const el=document.getElementById(id);opties.forEach(o=>{const b=document.createElement("button");b.textContent=o.label;if(o.actief)b.classList.add("active");b.onclick=()=>{el.querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");fn(o.waarde)};el.appendChild(b)})}
+function toonOefKeuze(){oefKeuze.innerHTML=data[gekozenCat].slice(1).map((o,i)=>`<label class="oefKeuze"><input type="checkbox" value="${o[0]}" ${i<2?"checked":""}>${o[0]}</label>`).join("")}
+maakKnoppen("catKeuze",Object.keys(data).map(c=>({label:data[c][0]+" "+c,waarde:c,actief:c===gekozenCat})),v=>{gekozenCat=v;toonOefKeuze()});
+maakKnoppen("tijdKeuze",[10,15,20,30,45,60].map(t=>({label:t+" min",waarde:t,actief:t===20})),v=>gekozenTijd=v);
+maakKnoppen("dagenKeuze",[1,2,3,4,5,6,7].map(d=>({label:d+" dagen",waarde:d,actief:d===3})),v=>gekozenDagen=v);
+maakKnoppen("wekenKeuze",[1,2,3,4].map(w=>({label:w+" weken",waarde:w,actief:w===2})),v=>gekozenWeken=v);
+toonOefKeuze();
+function maakPlan(){const oef=[...oefKeuze.querySelectorAll("input:checked")].map(x=>x.value);if(!oef.length){alert("Kies eerst minstens 1 oefening ⚽");return}plannen.push({id:Date.now(),cat:gekozenCat,oefeningen:oef,tijd:gekozenTijd,dagen:gekozenDagen,weken:gekozenWeken,weekDagen:besteDagen[gekozenDagen],gedaan:false});localStorage.plannen=JSON.stringify(plannen);nieuwPlan.style.display="none";toonTab("bezig");alert("Je trainingsdagen zijn: "+besteDagen[gekozenDagen].join(", ")+" 📅")}
+function toonTab(tab){huidigeTab=tab;tabBezig.classList.toggle("active",tab==="bezig");tabGedaan.classList.toggle("active",tab==="gedaan");tekenPlannen()}
+function tekenPlannen(){const lijst2=plannen.filter(p=>huidigeTab==="gedaan"?p.gedaan:!p.gedaan);if(!lijst2.length){planLijst.innerHTML=`<div class="leeg">Je hebt geen ${huidigeTab==="gedaan"?"gedane":"geplande"} trainingsplannen.<br><br>Tijd om een nieuwe te maken en te blijven pushen!</div>`;return}planLijst.innerHTML=lijst2.map(p=>`<div class="planItem"><b style="font-size:20px">⚽ ${p.cat}</b><p style="opacity:.85;line-height:1.6">✅ ${(p.oefeningen||[]).join("<br>✅ ")}<br>⏱️ ${p.tijd} minuten per keer<br>📅 ${p.dagen} dagen per week<br>🗓️ ${(p.weekDagen||[]).join(", ")}<br>🔥 ${p.weken} weken lang</p>${p.gedaan?"✅ Gedaan":`<button class="groen" onclick="planGedaan(${p.id})">Klaar ✅</button>`}</div>`).join("")}
+function planGedaan(id){const p=plannen.find(x=>x.id===id);p.gedaan=true;localStorage.plannen=JSON.stringify(plannen);voegMinutenToe(p.tijd||20);tekenPlannen()}
+
+update();tekenHome();tekenPlannen();tekenContinue();
+</script></body></html><style>
+  #schietScherm,#resultaatScherm{
+    background:#020b18;
+    margin:-22px -18px -110px;
+    padding:26px 22px 110px;
+    min-height:100vh;
+    font-family:Arial Narrow,Arial,sans-serif;
+  }
+  #schietScherm .terug,#resultaatScherm .terug{
+    font-size:22px;font-weight:400;letter-spacing:.3px;
+  }
+  .doel{
+    height:132px;
+    margin:0;
+    border:5px solid #d7dde3;
+    border-bottom:0;
+    background:
+      repeating-linear-gradient(45deg,transparent 0 7px,rgba(255,255,255,.28) 7px 8px),
+      repeating-linear-gradient(-45deg,transparent 0 7px,rgba(255,255,255,.28) 7px 8px),
+      #07111f;
+  }
+  .groenVak{
+    width:21%;
+    background:rgba(34,197,94,.88);
+    box-shadow:inset 14px 0 0 rgba(255,255,255,.14),inset -14px 0 0 rgba(0,0,0,.12);
+  }
+  .gras{
+    height:48px;
+    margin:0 -22px;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 3px,transparent 3px 7px),
+      linear-gradient(#7da33a,#49651f 55%,#2f4715);
+    box-shadow:0 18px 22px rgba(0,0,0,.55);
+  }
+  #gemistBoven{
+    color:#ff4b33 !important;
+    font-size:23px !important;
+    margin:72px 0 30px !important;
+  }
+  .vakGetal{font-size:23px;font-weight:400}
+  .groteStand{gap:105px;margin:62px 0 52px}
+  .groteStand b{font-size:104px;font-weight:300}
+  .groteStand div div{font-size:21px;letter-spacing:1.5px;margin-top:14px}
+  .resetKnop{
+    background:#ff4b33;border-radius:999px;padding:23px;
+    font-size:19px;font-weight:500;letter-spacing:.6px;margin-bottom:18px;
+  }
+  #resultaatScherm .beginKnop{
+    background:#2fbf5a;border-radius:999px;padding:23px;
+    font-size:19px;font-weight:500;letter-spacing:.6px;
+  }
+  .doelWrap{margin-top:120px}
+  .schietTekst{font-size:20px;margin-top:80px}
+</style><style>
+  #resultaatScherm{background:#020617;margin:-22px -18px -110px;padding:22px 18px 110px;min-height:100vh}
+  .vakGetal{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+  .groteStand{display:flex;justify-content:center;gap:85px;text-align:center;margin:55px 0 45px}
+  .groteStand b{font-size:92px;line-height:1}
+  .groteStand div div{letter-spacing:1px;margin-top:8px}
+  .resetKnop{width:100%;background:#ff4b33;color:white;border:0;border-radius:999px;padding:21px;font-size:18px;font-weight:800;margin-bottom:16px}
+</style>
+
+<section id="resultaatScherm" class="page">
+  <button class="terug" onclick="openPage('train')" style="font-size:21px">
+    ‹ &nbsp;<span id="resultaatTitel"></span>
+  </button>
+
+  <div style="text-align:center;color:#ff4b33;font-size:22px;margin:65px 0 25px" id="gemistBoven">0</div>
+
+  <div class="doel" style="margin-top:0">
+    <div class="groenVak vakGetal" id="linksGetal">0</div>
+    <div class="midden"></div>
+    <div class="groenVak vakGetal" id="rechtsGetal">0</div>
+  </div>
+  <div class="gras"></div>
+
+  <div class="groteStand">
+    <div><b style="color:#22c55e" id="doelenGroot">0</b><div>DOELEN</div></div>
+    <div><b style="color:#ff4b33" id="gemistGroot">0</b><div>GEMIST</div></div>
+  </div>
+
+  <button class="resetKnop" onclick="resetSchieten()">RESET HET</button>
+  <button class="beginKnop" style="margin-top:0" onclick="indienen()">PRESTATIES INDIENEN</button>
+</section>
+
+<script>
+let links = 0, rechts = 0, gemist = 0, ingediend = false;
+
+// onthouden of je links of rechts raakte
+const vakken = document.querySelectorAll("#schietScherm .groenVak");
+vakken[0].onclick = e => { e.stopPropagation(); nieuweSchot("links"); };
+vakken[1].onclick = e => { e.stopPropagation(); nieuweSchot("rechts"); };
+document.querySelector("#schietScherm .doelWrap").onclick = () => nieuweSchot("gemist");
+
+const beginSchieten = beginTraining;
+beginTraining = function(){
+  links = 0; rechts = 0; gemist = 0; ingediend = false;
+  beginSchieten();
+};
+
+function nieuweSchot(waar){
+  if(links + rechts + gemist >= 10) return;
+  if(waar === "links") links++;
+  if(waar === "rechts") rechts++;
+  if(waar === "gemist") gemist++;
+
+  schoten = [
+    ...Array(links+rechts).fill(true),
+    ...Array(gemist).fill(false)
+  ];
+  tekenStand();
+
+  if(links + rechts + gemist === 10){
+    setTimeout(toonResultaat, 300);
+  }
+}
+function toonResultaat(){
+  resultaatTitel.textContent = "10 × " + huidigeOefening.naam;
+  linksGetal.textContent = links;
+  rechtsGetal.textContent = rechts;
+  gemistBoven.textContent = gemist;
+  doelenGroot.textContent = links + rechts;
+  gemistGroot.textContent = gemist;
+  openPage("resultaatScherm");
+}
+function resetSchieten(){
+  links = 0; rechts = 0; gemist = 0; schoten = [];
+  tekenStand();
+  openPage("schietScherm");
+}
+function indienen(){
+  if(ingediend) return<style>
+  #schietScherm{background:#020617;margin:-22px -18px -110px;padding:22px 18px 110px;min-height:100vh}
+  .doelWrap{margin-top:110px;cursor:pointer}
+  .doel{display:flex;height:150px;border:6px solid #e5e7eb;border-bottom:0;margin:0 8px;
+    background:repeating-linear-gradient(45deg,#111827 0 8px,#1f2937 8px 9px)}
+  .groenVak{width:22%;background:#22c55e;cursor:pointer}
+  .midden{flex:1}
+  .gras{height:42px;background:linear-gradient(#65a30d,#3f6212);margin:0 -18px}
+  .schietTekst{text-align:center;font-size:21px;line-height:1.55;margin:70px 25px 25px}
+  .stand{display:flex;justify-content:center;gap:14px;font-size:19px;font-weight:900}
+  .stand span{background:rgba(255,255,255,.1);padding:13px 18px;border-radius:16px}
+</style>
+
+<section id="schietScherm" class="page">
+  <button class="terug" onclick="openPage('train')" style="font-size:21px">
+    ‹ &nbsp;<span id="schietTitel"></span>
+  </button>
+
+  <div class="doelWrap" onclick="schot(false)">
+    <div class="doel">
+      <div class="groenVak" onclick="event.stopPropagation();schot(true)"></div>
+      <div class="midden"></div>
+      <div class="groenVak" onclick="event.stopPropagation();schot(true)"></div>
+    </div>
+    <div class="gras"></div>
+  </div>
+
+  <div class="schietTekst">
+    Raak de groene doelgebieden aan om de door jou gescoorde doelpunten bij te houden.
+    <br><br>
+    Tik ergens buiten de groene doelgebieden om je missers bij te houden.
+  </div>
+
+  <div class="stand">
+    <span>⚽ <span id="schotNr">0</span>/10</span>
+    <span>✅ <span id="goals">0</span></span>
+    <span>❌ <span id="missers">0</span></span>
+  </div>
+
+  <button class="beginKnop" style="background:white;color:black" onclick="ongedaan()">
+    ↩️ Ongedaan maken
+  </button>
+</section>
+
+<script>
+let schoten = [];
+const oudeBeginTraining = beginTraining;
+
+beginTraining = function(){
+  if(huidigeOefening.cat === "Schieten" ||
+     /schot|shot|volley/i.test(huidigeOefening.naam)){
+    schoten = [];
+    schietTitel.textContent = "10 × " + huidigeOefening.naam;
+    tekenStand();
+    openPage("schietScherm");
+  } else {
+    oudeBeginTraining();
+  }
+};
+
+function tekenStand(){
+  schotNr.textContent = schoten.length;
+  goals.textContent = schoten.filter(x=>x).length;
+  missers.textContent = schoten.filter(x=>!x).length;
+}
+function schot(goal){
+  if(schoten.length >= 10) return;
+  schoten.push(goal);
+  tekenStand();
+  if(schoten.length === 10){
+    const g = schoten.filter(x=>x).length;
+    score += g * 2;
+    gedaan++;
+    update();
+    voegMinutenToe(4);
+    setTimeout(()=>{
+      alert(`Klaar! 🔥\n\n✅ ${g} goals\n❌ ${10-g} missers\n🏆 +${g*2} punten`);
+      openPage("train");
+    },300);
+  }
+}
+function ongedaan(){
+  schoten.pop();
+  tekenStand();
+}
+</script>;
+  ingediend = true;
+  const doelen = links + rechts;
+  score += doelen * 2;
+  gedaan++;
+  update();
+  voegMinutenToe(4);
+  alert(`Ingediend! 🔥\n\n✅ ${doelen} doelen\n❌ ${gemist} gemist\n🏆 +${doelen*2} punten`);
+  openPage("home");
+}
+ongedaan = function(){
+  // simpel: laatste teller omlaag
+  if(gemist > 0) gemist--;
+  else if(rechts > 0) rechts--;
+  else if(links > 0) links--;
+  schoten.pop();
+  tekenStand();
+};
+</script><style>
+  .hero{height:330px;margin:-22px -18px 0;background-size:cover;background-position:center;position:relative}
+  .play{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:#22c55e;border:0;color:white;font-size:38px}
+  .hero .terug{position:absolute;left:18px;top:20px;font-size:28px;text-shadow:0 2px 8px black}
+  .oefTitel{font-size:38px;font-weight:900;text-transform:uppercase;margin:18px 0}
+  .infoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 8px;font-size:15px;margin-bottom:28px}
+  .label{font-size:19px;font-weight:800;letter-spacing:1px;margin:24px 0 13px}
+  .tags{display:flex;flex-wrap:wrap;gap:9px}
+  .tags span{border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:9px 14px}
+  .nodig{font-size:19px;display:flex;gap:28px}
+  .beginKnop{width:100%;background:#22c55e;color:white;border:0;border-radius:999px;padding:21px;font-size:19px;font-weight:900;margin-top:34px}
+  .klikOef{cursor:pointer}
+  .timer{font-size:76px;font-weight:900;text-align:center;margin:45px 0 10px}
+</style>
+
+<section id="oefDetail" class="page">
+  <div class="hero" id="detailHero">
+    <button class="terug" onclick="openPage('train')">‹</button>
+    <button class="play" id="detailPlay">▶</button>
+  </div>
+  <div class="oefTitel" id="detailTitel"></div>
+  <div class="infoGrid" id="detailInfo"></div>
+  <div class="label">VERBETERT JE</div>
+  <div class="tags" id="detailTags"></div>
+  <div class="label">JIJ HEBT NODIG</div>
+  <div class="nodig"><span>⚽ ×1</span><span>🥅 ×1</span><span>🔺 ×2</span></div>
+  <div id="detailVideos" style="margin-top:26px"></div>
+  <button class="beginKnop" onclick="beginTraining()">BEGIN MET TRAINING</button>
+</section>
+
+<section id="trainingScherm" class="page">
+  <button class="terug" onclick="stopTimer();openPage('train')">‹ Stoppen</button>
+  <h1 id="trainingTitel" style="text-transform:uppercase"></h1>
+  <p class="sub" id="trainingUitleg"></p>
+  <div class="timer" id="timer">4:00</div>
+  <p style="text-align:center;opacity:.8" id="herhalingen"></p>
+  <button class="beginKnop" id="pauzeKnop" onclick="pauzeer()">⏸️ Pauze</button>
+  <button class="beginKnop" style="background:white;color:black" onclick="trainingKlaar(this)">✅ Klaar +10 🏆</button>
+</section>
+
+<script>
+let huidigeOefening = {};
+let timerInterval = null, secondenOver = 240, gepauzeerd = false;
+
+const verbeteringen = {
+  "Schieten":["Eerste aanraking","Nauwkeurigheid van het schot","Receptie","Versnelling"],
+  "Dribbelen":["Balcontrole","Snelheid","Schijnbewegingen","1 tegen 1"],
+  "Passen":["Nauwkeurigheid","Eerste aanraking","Overzicht","Tempo"],
+  "Balcontrole":["Balgevoel","Eerste aanraking","Coördinatie","Zelfvertrouwen"],
+  "Middenveld":["Overzicht","Open draaien","Passen","Beslissingen maken"],
+  "Conditie en fitness":["Conditie","Snelheid","Kracht","Uithoudingsvermogen"]
+};
+
+function openOefening(cat, naam, uitleg){
+  huidigeOefening = {cat, naam, uitleg};
+  detailHero.style.backgroundImage =
+    `linear-gradient(transparent 45%,#04150b),url('${fotoUrl(fotos[cat] || fotos["Schieten"])}')`;
+  detailTitel.textContent = naam;
+  detailInfo.innerHTML = `
+    <span>🎧 Semi Pro</span><span>🔁 10 Herhalingen</span><span>⏱️ 4 minuten</span>
+    <span>🧍 Alleen</span><span>📏 30 m</span><span>🔥 25 kcal</span>`;
+  detailTags.innerHTML = (verbeteringen[cat] || verbeteringen["Schieten"])
+    .map(t=>`<span>${t}</span>`).join("");
+  detailVideos.innerHTML = videoKnoppen(cat+" "+naam+" voetbal");
+  detailPlay.onclick = () => window.open(
+    "https://www.youtube.com/results?search_query=" +
+    encodeURIComponent(cat+" "+naam+" voetbal tutorial"), "_blank");
+  openPage("oefDetail");
+}
+
+// Train oefeningen aanklikbaar maken
+kies = function(naam){
+  titel.textContent = data[naam][0]+" "+naam;
+  lijst.innerHTML = data[naam].slice(1).map(o=>`
+    <div class="oefening klikOef" onclick="openOefening('${naam}','${o[0]}','${o[1]}')">
+      <b style="font-size:19px">${o[0]} ›</b>
+      <p>${o[1]}</p>
+      <p style="color:#4ade80;font-weight:800">▶ Bekijk oefening</p>
+    </div>`).join("");
+  openPage("oefeningen");
+};
+
+// Program oefeningen ook aanklikbaar
+const oudeOpenProgram = openProgram;
+openProgram = function(i){
+  oudeOpenProgram(i);
+  document.querySelectorAll("#progDagen .dagKaart p").forEach(p=>{
+    p.style.cursor = "pointer";
+    p.onclick = () => openOefening("Schieten",
+      p.textContent.replace(/^[12]\.\s*/,""),
+      "Doe deze oefening 10 keer. Kijk eerst het filmpje!");
+  });
+};
+
+function beginTraining(){
+  trainingTitel.textContent = huidigeOefening.naam;
+  trainingUitleg.textContent = huidigeOefening.uitleg;
+  herhalingen.textContent = "🔁 10 herhalingen";
+  secondenOver = 240; gepauzeerd = false;
+  pauzeKnop.textContent = "⏸️ Pauze";
+  tekenTimer();
+  openPage("trainingScherm");
+  stopTimer();
+  timerInterval = setInterval(()=>{
+    if(gepauzeerd) return;
+    secondenOver--;
+    tekenTimer();
+    if(secondenOver <= 0){ stopTimer(); alert("Tijd is om! 🔥"); }
+  },1000);
+}
+function tekenTimer(){
+  timer.textContent = Math.floor(secondenOver/60) + ":" +
+    String(secondenOver%60).padStart(2,"0");
+}
+function pauzeer(){
+  gepauzeerd = !gepauzeerd;
+  pauzeKnop.textContent = gepauzeerd ? "▶ Verder" : "⏸️ Pauze";
+}
+function stopTimer(){ clearInterval(timerInterval); }
+function trainingKlaar(b){
+  stopTimer();
+  klaar(b,4);
+  setTimeout(()=>openPage("train"),600);
+}
+</script><style>
+  .videoKnoppen{display:flex;gap:8px;margin:8px 0 16px}
+  .videoKnoppen a{flex:1;text-align:center;text-decoration:none;color:white;padding:11px 4px;border-radius:12px;font-weight:900;font-size:14px}
+  .tutorial{background:#ff0000}
+  .uitvoering{background:#2563eb}
+  .dagKaart.nu{border:2px solid #22c55e}
+  .dagKaart.af{opacity:.55}
+</style>
+
+<script>
+// meer programs erbij
+programmas.push(
+  ["Weak Foot in 21 Days",21,"zwakke been voetbal training"],
+  ["Shooting Power in 28 Days",28,"hard schieten voetbal training"],
+  ["1v1 Moves in 21 Days",21,"1 tegen 1 schijnbewegingen voetbal"],
+  ["First Touch & Turning in 14 Days",14,"aannemen en open draaien voetbal"],
+  ["Speed in 14 Days",14,"sneller worden voetballer sprint training"],
+  ["Juggling in 30 Days",30,"hooghouden leren voetbal challenge"],
+  ["Passing Accuracy in 21 Days",21,"nauwkeurig passen voetbal oefeningen"],
+  ["Defending in 14 Days",14,"verdedigen voetbal oefeningen"],
+  ["Heading in 14 Days",14,"koppen voetbal training"],
+  ["Goalkeeper Basics in 21 Days",21,"keeper training oefeningen"]
+);
+progLijst.innerHTML = programmas.map((p,i)=>`
+  <div class="prog" onclick="openProgram(${i})"
+    style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('https://images.unsplash.com/${progFotos[i%4]}?w=700')">
+    ${p[0]}
+    <small>● PROGRAM • ${p[1]} dagen</small>
+  </div>`).join("");
+
+// voortgang onthouden
+let voortgang = JSON.parse(localStorage.voortgang || "{}");
+let laatsteProgram = localStorage.laatsteProgram || "";
+
+function videoKnoppen(zoek){
+  const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  return `<div class="videoKnoppen">
+    <a class="tutorial" target="_blank" href="${yt(zoek+" tutorial uitleg")}">▶ Tutorial</a>
+    <a class="uitvoering" target="_blank" href="${yt(zoek+" oefening voordoen")}">▶ Uitvoering</a>
+  </div>`;
+}
+
+// CONTINUE TRAINING bovenaan Programs
+const continueBlok = document.createElement("div");
+progLijst.before(continueBlok);
+function tekenContinue(){
+  if(!laatsteProgram){ continueBlok.innerHTML=""; return; }
+  const i = programmas.findIndex(p=>p[0]===laatsteProgram);
+  const dag = Math.min((voortgang[laatsteProgram]||0)+1, programmas[i][1]);
+  continueBlok.innerHTML = `
+    <div class="kaart" style="margin-bottom:18px">
+      <b style="font-size:21px">${laatsteProgram}</b>
+      <p style="opacity:.8">Dag ${dag} van ${programmas[i][1]}</p>
+      <button class="knop" onclick="openProgram(${i})">▶ CONTINUE TRAINING</button>
+    </div>`;
+}
+tekenContinue();
+
+// program openen met voortgang + 2 filmpjes per oefening
+openProgram = function(i){
+  const [naam,dagen,zoek] = programmas[i];
+  laatsteProgram = naam;
+  localStorage.laatsteProgram = naam;
+  tekenContinue();
+
+  const gedaanTot = voortgang[naam] || 0;
+  progTitel.textContent = naam;
+  progInfo.textContent = dagen+" dagen • 2 oefeningen per dag • je bent bij dag "+Math.min(gedaanTot+1,dagen);
+  progDagen.innerHTML = "";
+
+  for(let dag=1; dag<=dagen; dag++){
+    const oef1 = oefPool[(dag*2-2)%oefPool.length];
+    const oef2 = oefPool[(dag*2-1)%oefPool.length];
+    progDagen.innerHTML += `
+      <div class="dagKaart ${dag===gedaanTot+1?"nu":""} ${dag<=gedaanTot?"af":""}" id="dag${dag}">
+        <b style="font-size:20px">Dag ${dag} ${dag<=gedaanTot?"✅":""}</b>
+        <p style="margin-bottom:0">1. ${oef1}</p>
+        ${videoKnoppen(zoek+" "+oef1)}
+        <p style="margin-bottom:0">2. ${oef2}</p>
+        ${videoKnoppen(zoek+" "+oef2)}
+        <button onclick="dagKlaar('${naam}',${dag},this)">Dag klaar +10 🏆</button>
+      </div>`;
+  }
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("open"));
+  programDetail.classList.add("open");
+  const nu = document.getElementById("dag"+Math.min(gedaanTot+1,dagen));
+  if(nu) setTimeout(()=>nu.scrollIntoView({behavior:"smooth"}),100);
+};
+
+function dagKlaar(naam,dag,knop){
+  if(dag > (voortgang[naam]||0)){
+    voortgang[naam] = dag;
+    localStorage.voortgang = JSON.stringify(voortgang);
+  }
+  klaar(knop);
+  voegMinutenToe(15);
+  tekenContinue();
+}
+
+// ook filmpjes bij gewone Train oefeningen
+const oudeKies = kies;
+kies = function(naam){
+  oudeKies(naam);
+  document.querySelectorAll("#lijst .oefening").forEach(el=>{
+    const oefNaam = el.querySelector("b").textContent;
+    el.querySelector("button").before(
+      Object.assign(document.createElement("div"),{
+        innerHTML: videoKnoppen(naam+" "+oefNaam+" voetbal")
+      })
+    );
+  });
+};
+</script><style>
+  .progGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .prog{height:210px;border-radius:20px;padding:15px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;font-weight:900;text-shadow:0 2px 8px black}
+  .prog small{font-weight:700;color:#4ade80;margin-top:5px}
+  .dagKaart{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:17px;margin-bottom:13px}
+  .dagKaart a{display:inline-block;background:#ff0000;color:white;text-decoration:none;padding:9px 13px;border-radius:11px;font-weight:900;margin:7px 0 14px}
+  .dagKaart button{background:#22c55e;color:white;border:0;padding:11px 16px;border-radius:12px;font-weight:900}
+</style>
+
+<section id="programs" class="page">
+  <button class="terug" onclick="openPage('train')">← Terug</button>
+  <h1 style="font-size:28px">● ALL PROGRAMS</h1>
+  <p class="sub">Kies een programma en volg het elke dag</p>
+  <div class="progGrid" id="progLijst"></div>
+</section>
+
+<section id="programDetail" class="page">
+  <button class="terug" onclick="toonPrograms()">← Terug</button>
+  <h1 id="progTitel" style="font-size:30px"></h1>
+  <p class="sub" id="progInfo"></p>
+  <div id="progDagen"></div>
+</section>
+
+<script>
+const programmas = [
+  ["Perfect First Touch in 28 Days",28,"first touch voetbal training"],
+  ["Ball Control Mastery Basics",14,"ball control voetbal oefeningen"],
+  ["Magic First Touch",21,"first touch aannemen voetbal"],
+  ["Level 2. Dribbling",21,"dribbelen voetbal oefeningen"],
+  ["Speed, Agility & Finishing",28,"snelheid en schieten voetbal training"],
+  ["Level 1. Home Training With The Ball",14,"voetbal training thuis balcontrole"],
+  ["Ball Mastery",28,"ball mastery voetbal oefeningen"],
+  ["Dribbling",21,"dribbel oefeningen voetbal"],
+  ["Passing & First Touch",21,"passen en aannemen voetbal"],
+  ["Juggling & Ball Control",14,"hooghouden balcontrole oefeningen"],
+  ["Speed, Agility & Shooting",28,"sprint en schieten voetbal"],
+  ["Mobility & Flexibility",14,"mobiliteit stretching voetballers"],
+  ["Strength",21,"kracht training voetballers thuis"],
+  ["Home Training",14,"voetbal thuis training zonder veld"]
+];
+
+const oefPool = [
+  "basis oefening","snelheid oefening","links en rechts oefening",
+  "1 minuut challenge","techniek oefening","balcontrole oefening",
+  "schijnbeweging oefening","aannemen en draaien","korte sprint oefening",
+  "zwakke been oefening","precisie oefening","eind challenge"
+];
+
+const progFotos = [
+  "photo-1579952363873-27f3bade9f55","photo-1517466787929-bc90951d0974",
+  "photo-1522778119026-d647f0596c20","photo-1574629810360-7efbbe195018"
+];
+
+progLijst.innerHTML = programmas.map((p,i)=>`
+  <div class="prog" onclick="openProgram(${i})"
+    style="background-image:linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('https://images.unsplash.com/${progFotos[i%4]}?w=700')">
+    ${p[0]}
+    <small>● PROGRAM • ${p[1]} dagen</small>
+  </div>`).join("");
+
+function toonPrograms(){
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("open"));
+  programs.classList.add("open");
+  window.scrollTo(0,0);
+}
+
+function openProgram(i){
+  const [naam,dagen,zoek] = programmas[i];
+  progTitel.textContent = naam;
+  progInfo.textContent = dagen + " dagen • minimaal 2 oefeningen per dag • " + (dagen*2) + " oefeningen totaal";
+  progDagen.innerHTML = "";
+
+  for(let dag=1; dag<=dagen; dag++){
+    const oef1 = oefPool[(dag*2-2) % oefPool.length];
+    const oef2 = oefPool[(dag*2-1) % oefPool.length];
+    const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(zoek+" "+q);
+
+    progDagen.innerHTML += `
+      <div class="dagKaart">
+        <b style="font-size:20px">Dag ${dag}</b>
+        <p>1. ${oef1}<br>
+        <a target="_blank" href="${yt(oef1)}">▶ YouTube oefening 1</a></p>
+        <p>2. ${oef2}<br>
+        <a target="_blank" href="${yt(oef2)}">▶ YouTube oefening 2</a></p>
+        <button onclick="klaar(this);voegMinutenToe(15)">Dag klaar +10 🏆</button>
+      </div>`;
+  }
+
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("open"));
+  programDetail.classList.add("open");
+  window.scrollTo(0,0);
+}
+
+// PROGRAMS blok bij Train zetten
+const progBlok = document.createElement("div");
+progBlok.className = "blok";
+progBlok.style.height = "170px";
+progBlok.style.backgroundImage = "linear-gradient(transparent 35%,rgba(0,0,0,.85)),url('https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=700')";
+progBlok.innerHTML = "Programs<small>28 dagen programma's 🔥</small>";
+progBlok.onclick = toonPrograms;
+categorieen.prepend(progBlok);
+</script><style>
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+  .dag{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:15px;padding:11px 2px;text-align:center;font-size:13px}
+  .dag b{display:block;font-size:16px;margin-top:5px}
+  .dag.vandaag{background:#22c55e}
+  .dag.gedaan{border-color:#22c55e}
+</style>
+
+<script>
+// 1. automatisch de beste dagen kiezen
+const besteDagen = {
+  1:["Woensdag"],
+  2:["Dinsdag","Vrijdag"],
+  3:["Maandag","Woensdag","Vrijdag"],
+  4:["Maandag","Dinsdag","Donderdag","Vrijdag"],
+  5:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag"],
+  6:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag"],
+  7:["Maandag","Dinsdag","Woensdag","Donderdag","Vrijdag","Zaterdag","Zondag"]
+};
+
+const oudeMaakPlan = maakPlan;
+maakPlan = function(){
+  const voor = plannen.length;
+  oudeMaakPlan();
+  if(plannen.length > voor){
+    plannen[plannen.length-1].weekDagen = besteDagen[gekozenDagen];
+    localStorage.plannen = JSON.stringify(plannen);
+    tekenPlannen();
+    alert("Je trainingsdagen zijn: " + besteDagen[gekozenDagen].join(", ") + " 📅");
+  }
+};
+
+// dagen ook in het plan laten zien
+const oudeTeken = tekenPlannen;
+tekenPlannen = function(){
+  oudeTeken();
+  plannen.forEach((p,i)=>{
+    const el = document.querySelectorAll(".planItem")[i];
+    if(el && p.weekDagen){
+      el.querySelector("p").innerHTML += "<br>🗓️ " + p.weekDagen.join(", ");
+    }
+  });
+};
+
+// 2. minuten bijhouden
+let minuten = JSON.parse(localStorage.minuten || "{}");
+function vandaagKey(d=new Date()){
+  return d.toISOString().slice(0,10);
+}
+function voegMinutenToe(min){
+  const k = vandaagKey();
+  minuten[k] = (minuten[k]||0) + min;
+  localStorage.minuten = JSON.stringify(minuten);
+  tekenHome();
+}
+function berekenStreak(){
+  let streak = 0, d = new Date();
+  if(!minuten[vandaagKey(d)]) d.setDate(d.getDate()-1);
+  while(minuten[vandaagKey(d)]){
+    streak++;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+// 3. streak + week op home zetten
+const homeBlok = document.createElement("div");
+homeBlok.className = "kaart";
+homeBlok.style.marginTop = "18px";
+document.querySelector("#home .knop").before(homeBlok);
+
+function tekenHome(){
+  const namen = ["Ma","Di","Wo","Do","Vr","Za","Zo"];
+  const nu = new Date();
+  const maandag = new Date(nu);
+  maandag.setDate(nu.getDate() - ((nu.getDay()+6)%7));
+
+  let dagenHtml = "";
+  for(let i=0;i<7;i++){
+    const d = new Date(maandag);
+    d.setDate(maandag.getDate()+i);
+    const min = minuten[vandaagKey(d)] || 0;
+    dagenHtml += `
+      <div class="dag ${vandaagKey(d)===vandaagKey()?"vandaag":""} ${min?"gedaan":""}">
+        ${namen[i]}<b>${min}</b>min
+      </div>`;
+  }
+
+  homeBlok.innerHTML = `
+    <div style="font-size:20px;font-weight:900">🔥 ${berekenStreak()} dagen streak</div>
+    <div style="opacity:.75;margin-top:4px">Deze week getraind</div>
+    <div class="week">${dagenHtml}</div>
+  `;
+}
+tekenHome();
+
+// oefening klaar = 5 minuten erbij, plan klaar = hele tijd erbij
+const oudeKlaar = klaar;
+klaar = function(b){ oudeKlaar(b); voegMinutenToe(5); };
+
+const oudePlanGedaan = planGedaan;
+planGedaan = function(id){
+  const p = plannen.find(x=>x.id===id);
+  oudePlanGedaan(id);
+  voegMinutenToe(p.tijd || 20);
+};
+</script><style>
+  .keuze{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+  .keuze button{background:rgba(255,255,255,.1);color:white;border:1px solid rgba(255,255,255,.2);padding:12px 15px;border-radius:999px;font-weight:800}
+  .keuze button.active{background:#22c55e;border-color:#22c55e}
+  .vraag{font-size:20px;font-weight:900;margin:22px 0 12px}
+  .oefKeuze{display:block;background:rgba(255,255,255,.08);padding:15px;border-radius:16px;margin-bottom:10px;font-size:17px}
+  .oefKeuze input{transform:scale(1.4);margin-right:10px}
+</style>
+
+<script>
+let gekozenCat = "Dribbelen";
+let gekozenTijd = 20;
+let gekozenDagen = 3;
+
+nieuwPlan.innerHTML = `
+  <div class="vraag">1. Wat wil je verbeteren? ⚽</div>
+  <div class="keuze" id="catKeuze"></div>
+
+  <div class="vraag">2. Kies je oefeningen ✅</div>
+  <div id="oefKeuze"></div>
+
+  <div class="vraag">3. Hoelang per keer? ⏱️</div>
+  <div class="keuze" id="tijdKeuze"></div>
+
+  <div class="vraag">4. Hoeveel dagen per week? 📅</div>
+  <div class="keuze" id="dagenKeuze"></div>
+
+  <div class="vraag">5. Hoeveel weken? 🔥</div>
+  <div class="keuze" id="wekenKeuze"></div>
+
+  <button class="knop" onclick="maakPlan()">✅ Trainingsplan maken</button>
+`;
+let gekozenWeken = 2;
+
+function maakKnoppen(id, opties, kies){
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  opties.forEach(o => {
+    const b = document.createElement("button");
+    b.textContent = o.label;
+    if(o.actief) b.classList.add("active");
+    b.onclick = () => {
+      el.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      kies(o.waarde);
+    };
+    el.appendChild(b);
+  });
+}
+function toonOefKeuze(){
+  oefKeuze.innerHTML = data[gekozenCat].slice(1).map((o,i)=>`
+    <label class="oefKeuze">
+      <input type="checkbox" value="${o[0]}" ${i<2?"checked":""}> ${o[0]}
+    </label>`).join("");
+}
+maakKnoppen("catKeuze",
+  Object.keys(data).map(c=>({label:data[c][0]+" "+c, waarde:c, actief:c===gekozenCat})),
+  v=>{gekozenCat=v; toonOefKeuze();}
+);
+maakKnoppen("tijdKeuze",
+  [10,15,20,30,45,60].map(t=>({label:t+" min", waarde:t, actief:t===20})),
+  v=>gekozenTijd=v
+);
+maakKnoppen("dagenKeuze",
+  [1,2,3,4,5,6,7].map(d=>({label:d+" dagen", waarde:d, actief:d===3})),
+  v=>gekozenDagen=v
+);
+maakKnoppen("wekenKeuze",
+  [1,2,3,4].map(w=>({label:w+" weken", waarde:w, actief:w===2})),
+  v=>gekozenWeken=v
+);
+toonOefKeuze();
+
+maakPlan = function(){
+  const oefeningen = [...oefKeuze.querySelectorAll("input:checked")].map(x=>x.value);
+  if(!oefeningen.length){ alert("Kies eerst minstens 1 oefening ⚽"); return; }
+
+  plannen.push({
+    id:Date.now(), cat:gekozenCat, oefeningen,
+    tijd:gekozenTijd, dagen:gekozenDagen, weken:gekozenWeken,
+    gedaan:false
+  });
+  localStorage.plannen = JSON.stringify(plannen);
+  nieuwPlan.style.display = "none";
+  toonTab("bezig");
+};
+
+tekenPlannen = function(){
+  const lijst = plannen.filter(p => huidigeTab==="gedaan" ? p.gedaan : !p.gedaan);
+  if(!lijst.length){
+    planLijst.innerHTML = `<div class="leeg">
+      Je hebt geen ${huidigeTab==="gedaan" ? "gedane" : "geplande"} trainingsplannen.<br><br>
+      Tijd om een nieuwe te maken en te blijven pushen!
+    </div>`;
+    return;
+  }
+  planLijst.innerHTML = lijst.map(p => `
+    <div class="planItem">
+      <b style="font-size:20px">⚽ ${p.cat}</b>
+      <p style="opacity:.85;line-height:1.6">
+        ✅ ${(p.oefeningen||[]).join("<br>✅ ")}<br>
+        ⏱️ ${p.tijd || 20} minuten per keer<br>
+        📅 ${p.dagen || 3} dagen per week<br>
+        🔥 ${p.weken || 2} weken lang
+      </p>
+      ${p.gedaan ? "✅ Gedaan" : `<button onclick="planGedaan(${p.id})">Klaar ✅</button>`}
+    </div>`).join("");
+};
+tekenPlannen();
+</script><style>
+  .tabs{display:flex;margin:24px -18px 30px;border-bottom:1px solid rgba(255,255,255,.15)}
+  .tabs button{flex:1;background:none;border:0;color:white;font-size:18px;padding:14px}
+  .tabs button.active{color:#22c55e;border-bottom:3px solid #22c55e}
+  .leeg{text-align:center;font-size:21px;line-height:1.5;margin:90px 20px}
+  .planItem{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:18px;margin-bottom:13px}
+  .planItem button{background:#22c55e;color:white;border:0;padding:10px 16px;border-radius:12px;font-weight:900;margin-top:10px}
+  select{width:100%;padding:15px;border-radius:15px;border:0;margin-bottom:12px;font-size:17px}
+</style>
+
+<section id="plan" class="page">
+  <h1 style="font-size:28px;font-weight:600">Trainingsplannen</h1>
+
+  <div class="tabs">
+    <button id="tabBezig" class="active" onclick="toonTab('bezig')">Bezig</button>
+    <button id="tabGedaan" onclick="toonTab('gedaan')">Gedaan</button>
+  </div>
+
+  <div id="planLijst"></div>
+
+  <div id="nieuwPlan" style="display:none">
+    <select id="planCat">
+      <option>Dribbelen</option><option>Schieten</option><option>Passen</option>
+      <option>Balcontrole</option><option>Middenveld</option>
+      <option>Conditie en fitness</option><option>Challenges</option>
+    </select>
+    <select id="planDag">
+      <option>Maandag</option><option>Dinsdag</option><option>Woensdag</option>
+      <option>Donderdag</option><option>Vrijdag</option>
+      <option>Zaterdag</option><option>Zondag</option>
+    </select>
+    <button class="knop" onclick="maakPlan()">✅ Plan opslaan</button>
+  </div>
+
+  <button class="knop" style="border-radius:999px;padding:20px" onclick="nieuwPlan.style.display='block'">
+    NIEUW TRAININGSPLAN
+  </button>
+</section>
+
+<script>
+let plannen = JSON.parse(localStorage.plannen || "[]");
+let huidigeTab = "bezig";
+
+// knop onderaan erbij zetten, tussen Train en Statistieken
+const planKnop = document.createElement("button");
+planKnop.id = "b-plan";
+planKnop.innerHTML = "📋<br>Plan";
+planKnop.onclick = () => openPage("plan");
+document.getElementById("b-stats").before(planKnop);
+
+function toonTab(tab){
+  huidigeTab = tab;
+  tabBezig.classList.toggle("active", tab==="bezig");
+  tabGedaan.classList.toggle("active", tab==="gedaan");
+  tekenPlannen();
+}
+function tekenPlannen(){
+  const lijst = plannen.filter(p => huidigeTab==="gedaan" ? p.gedaan : !p.gedaan);
+  if(!lijst.length){
+    planLijst.innerHTML = `<div class="leeg">
+      Je hebt geen ${huidigeTab==="gedaan" ? "gedane" : "geplande"} trainingsplannen.<br><br>
+      Tijd om een nieuwe te maken en te blijven pushen!
+    </div>`;
+    return;
+  }
+  planLijst.innerHTML = lijst.map(p => `
+    <div class="planItem">
+      <b>⚽ ${p.cat}</b>
+      <p style="opacity:.8">📅 ${p.dag}</p>
+      ${p.gedaan ? "✅ Gedaan" : `<button onclick="planGedaan(${p.id})">Klaar ✅</button>`}
+    </div>`).join("");
+}
+function maakPlan(){
+  plannen.push({id:Date.now(), cat:planCat.value, dag:planDag.value, gedaan:false});
+  localStorage.plannen = JSON.stringify(plannen);
+  nieuwPlan.style.display = "none";
+  toonTab("bezig");
+}
+function planGedaan(id){
+  plannen.find(p=>p.id===id).gedaan = true;
+  localStorage.plannen = JSON.stringify(plannen);
+  tekenPlannen();
+}
+tekenPlannen();
+</script><!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelmaker</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:radial-gradient(circle at top,#14532d,#04150b 65%);color:white;padding:22px 18px 110px;min-height:100vh}
+h1{font-size:38px;margin:8px 0}
+.sub{opacity:.75;margin-bottom:22px}
+.page{display:none}.page.open{display:block}
+.kaart{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:20px;backdrop-filter:blur(10px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.groot{font-size:34px;font-weight:900}
+.knop{width:100%;border:0;border-radius:20px;padding:18px;margin-top:18px;background:linear-gradient(135deg,#22c55e,#16a34a);color:white;font-size:20px;font-weight:900;box-shadow:0 10px 25px rgba(34,197,94,.35)}
+.blok{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:24px 12px;text-align:center;font-weight:900;font-size:18px}
+.blok span{display:block;font-size:42px;margin-bottom:10px}
+.blok:active,.knop:active{transform:scale(.97)}
+.oefening{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:18px;margin-bottom:13px}
+.oefening p{opacity:.8;line-height:1.45}
+.oefening button{background:#22c55e;color:white;border:0;padding:11px 18px;border-radius:13px;font-weight:900}
+.terug{background:none;border:0;color:white;font-size:17px;font-weight:800;padding:0}
+.balk{position:fixed;left:14px;right:14px;bottom:14px;background:rgba(8,35,19,.92);border:1px solid rgba(255,255,255,.15);border-radius:24px;display:flex;padding:8px;backdrop-filter:blur(12px)}
+.balk button{flex:1;background:none;border:0;color:white;padding:10px 4px;border-radius:17px;font-weight:800;font-size:14px}
+.balk button.active{background:#22c55e}
+</style>
+</head>
+<body>
+
+<section id="home" class="page open">
+  <div>⚽ SPELMAKER</div>
+  <h1>Hoi kampioen 👋</h1>
+  <p class="sub">Klaar om vandaag beter te worden?</p>
+  <div class="grid">
+    <div class="kaart">🏆 Score<div class="groot" id="score">0</div></div>
+    <div class="kaart">🔥 Streak<div class="groot">0 dagen</div></div>
+  </div>
+  <button class="knop" onclick="openPage('train')">⚽ Ga trainen</button>
+  <div class="kaart" style="margin-top:18px">
+    <b>🎯 Doel van vandaag</b>
+    <p style="opacity:.8">Doe 4 oefeningen en verdien 40 punten.</p>
+  </div>
+</section>
+
+<section id="train" class="page">
+  <h1>Train ⚽</h1>
+  <p class="sub">Kies waar je beter in wil worden</p>
+  <div class="grid" id="categorieen"></div>
+</section>
+
+<section id="oefeningen" class="page">
+  <button class="terug" onclick="openPage('train')">← Terug</button>
+  <h1 id="titel"></h1>
+  <div id="lijst"></div>
+</section>
+
+<section id="stats" class="page">
+  <h1>Statistieken 📊</h1>
+  <p class="sub">Zo goed ben je bezig</p>
+  <div class="grid">
+    <div class="kaart">🏆 Punten<div class="groot" id="score2">0</div></div>
+    <div class="kaart">✅ Gedaan<div class="groot" id="gedaan">0</div></div>
+  </div>
+</section>
+
+<nav class="balk">
+  <button id="b-home" class="active" onclick="openPage('home')">🏠<br>Home</button>
+  <button id="b-train" onclick="openPage('train')">⚽<br>Train</button>
+  <button id="b-stats" onclick="openPage('stats')">📊<br>Statistieken</button>
+</nav>
+
+<script>
+let score=+localStorage.score||0, gedaan=+localStorage.gedaan||0;
+const data={
+"Dribbelen":["🏃‍♂️",["Slalom dribbel","Dribbel zigzag tussen 6 flesjes door. 5 rondjes."],["Snelheid dribbel","Dribbel snel heen en terug, bal dichtbij."],["Links en rechts","1 minuut links, 1 minuut rechts."],["Kapbeweging","Kap de bal en versnel weg. 10x per kant."]],
+"Schieten":["🎯",["Plaats schot","Mik rustig in de hoek. 15 schoten."],["Hard schot","Schiet met je wreef. 10 schoten."],["Zwakke been","Schiet alleen met links. 10 schoten."],["Volley","Gooi omhoog en schiet uit de lucht. 10x."]],
+"Passen":["👟",["Muur passen","Pass tegen de muur, neem in 1x aan. 3 min."],["1x raken","Speel direct terug tegen de muur. 3 min."],["Lange pass","Pass naar een mikpunt ver weg. 12x."],["Links passen","Alleen met links tegen de muur. 2 min."]],
+"Balcontrole":["⚽",["Hooghouden","Tel je record. 5 pogingen."],["Zool rol","Rol de bal links-rechts met je zool. 2 min."],["Tikken","Tik om de beurt bovenop de bal. 1 min."],["Dood aannemen","Gooi omhoog en leg hem stil neer. 15x."]],
+"Middenveld":["🧠",["Kijk om je heen","Kijk over je schouder vóór elke aanname."],["Open draaien","Neem aan en draai open. 12x."],["Combinatie","Pass, sprint 3 stappen, ontvang weer."],["Steekpass","Pass precies tussen 2 flesjes door. 15x."]],
+"Conditie en fitness":["💪",["Sprintjes","Sprint 20 meter, loop terug. 8x."],["Squats","3x 12 squats."],["Plank","3x 30 seconden."],["Burpees","3x 8 burpees."]]
+};
+function update(){scoreEl.textContent=score;score2.textContent=score;gedaanEl.textContent=gedaan;localStorage.score=score;localStorage.gedaan=gedaan}
+const scoreEl=document.getElementById('score'),score2=document.getElementById('score2'),gedaanEl=document.getElementById('gedaan');
+Object.keys(data).forEach(naam=>{
+  categorieen.innerHTML+=`<div class="blok" onclick="kies('${naam}')"><span>${data[naam][0]}</span>${naam}</div>`;
+});
+function openPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('open'));
+  document.getElementById(p).classList.add('open');
+  document.querySelectorAll('.balk button').forEach(x=>x.classList.remove('active'));
+  let b=document.getElementById('b-'+p); if(b)b.classList.add('active');
+  window.scrollTo(0,0);
+}
+function kies(naam){
+  titel.textContent=data[naam][0]+" "+naam; lijst.innerHTML="";
+  data[naam].slice(1).forEach(o=>{
+    lijst.innerHTML+=`<div class="oefening"><b>${o[0]}</b><p>${o[1]}</p><button onclick="klaar(this)">Klaar +10 🏆</button></div>`;
+  });
+  openPage('oefeningen');
+}
+function klaar(b){b.textContent="✅ Gedaan!";b.disabled=true;score+=10;gedaan++;update()}
+update();
+</script>
+</body>
+</html><style>
+  #train h1{font-size:26px;font-weight:600}
+  #train .sub{display:none}
+  #categorieen{display:block;columns:2;column-gap:14px}
+  #categorieen .blok{
+    break-inside:avoid;
+    margin-bottom:14px;
+    border:0;
+    border-radius:16px;
+    padding:16px;
+    height:190px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    align-items:flex-start;
+    text-align:left;
+    background-size:cover;
+    background-position:center;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    text-shadow:0 2px 8px black;
+  }
+  #categorieen .blok span{display:none}
+  #categorieen .blok small{font-weight:400;text-transform:none;font-size:16px;opacity:.95}
+  #categorieen .blok:nth-child(1){height:340px}
+  #categorieen .blok:nth-child(4){height:300px}
+  #categorieen .blok:nth-child(5){height:230px}
+</style>
+
+<script>
+document.querySelector('#train h1').textContent = 'Kies een trainingscategorie';
+
+const fotos = {
+  "Dribbelen":"https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=700",
+  "Schieten":"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=700",
+  "Passen":"https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=700",
+  "Balcontrole":"https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700",
+  "Middenveld":"https://images.unsplash.com/photo-1489944440615-453fc2b6a9a9?w=700",
+  "Conditie en fitness":"https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700"
+};
+
+const volgorde = ["Schieten","Passen","Dribbelen","Conditie en fitness","Balcontrole","Middenveld"];
+const namen = {"Schieten":"Schot","Conditie en fitness":"Fysiek"};
+
+categorieen.innerHTML = "";
+volgorde.forEach(naam => {
+  categorieen.innerHTML += `
+    <div class="blok" onclick="kies('${naam}')"
+      style="background-image:linear-gradient(transparent 45%,rgba(0,0,0,.75)),url('${fotos[naam]}')">
+      ${namen[naam] || naam}
+      <small>Peil 0</small>
+    </div>`;
+});
+</script><style>
+  .challenge{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:16px;margin-bottom:16px}
+  .challenge iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:10px 0}
+  .challenge a{display:block;text-align:center;background:#ff0000;color:white;text-decoration:none;padding:13px;border-radius:14px;font-weight:900}
+  .challenge p{opacity:.8;line-height:1.45}
+</style>
+
+<section id="challenges" class="page">
+  <button class="terug" onclick="openPage('train')">← Terug</button>
+  <h1>Challenges 🏆</h1>
+  <p class="sub">Bekijk de video en probeer het zelf</p>
+  <div id="challengeLijst"></div>
+</section>
+
+<script>
+const challenges = [
+  ["🎯 Crossbar Challenge","Raak de lat van het doel. Hoe vaak lukt het jou in 10 schoten?","Zre-uH2p4M0"],
+  ["😎 Crossbar met twist","Raak de lat, maar dan moeilijker. Kijk hoe zij het doen.","DTb7a7y-c70"],
+  ["⚽ Hooghouden Challenge","Houd de bal zo lang mogelijk hoog. Breek je record!",""],
+  ["🗑️ Bin Challenge","Chip de bal in een bak of vuilnisbak.",""],
+  ["👟 Weak Foot Challenge","Doe alles alleen met je zwakke been.",""],
+  ["🎯 Target Challenge","Zet flesjes in het doel en raak ze om.",""]
+];
+
+challengeLijst.innerHTML = challenges.map(c => `
+  <div class="challenge">
+    <b>${c[0]}</b>
+    <p>${c[1]}</p>
+    ${c[2] ? `<iframe src="https://www.youtube.com/embed/${c[2]}" allowfullscreen></iframe>` : ""}
+    <a target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c[0]+' voetbal')}">▶ Bekijk op YouTube</a>
+    <button class="knop" onclick="klaar(this)">Gelukt! +25 🏆</button>
+  </div>
+`).join("");
+
+const blok = document.createElement("div");
+blok.className = "blok";
+blok.style.height = "150px";
+blok.style.backgroundImage = "linear-gradient(transparent 35%,rgba(0,0,0,.8)),url('https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=700')";
+blok.innerHTML = "Challenges<small>Van YouTube ▶</small>";
+blok.onclick = () => {
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("open"));
+  document.getElementById("challenges").classList.add("open");
+  window.scrollTo(0,0);
+};
+categorieen.prepend(blok);
+</script>
